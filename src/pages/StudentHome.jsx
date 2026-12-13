@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Shell from '../layout/Shell';
 import Icon from '../Icon';
 import { useAuth, displayName } from '../auth';
-import { useConcepts, conceptStatus, MASTERED } from '../data';
+import { useConcepts, conceptStatus, MASTERED, useDiagnosticDone, nextConcept } from '../data';
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
@@ -11,11 +11,11 @@ export default function StudentHome() {
   const { profile, identity, user } = useAuth();
   const { concepts, loading } = useConcepts(profile);
   const first = displayName(identity, user).split(' ')[0];
-  const started = concepts.filter((c) => c.p !== null);
   const mastered = concepts.filter((c) => c.p !== null && c.p >= MASTERED).length;
   const pct = concepts.length ? Math.round((mastered / concepts.length) * 100) : 0;
-  // Next best step: diagnostic first; afterwards the weakest started concept (full logic in phase 2)
-  const weakest = [...started].sort((a, b) => a.p - b.p)[0];
+  const diagDone = useDiagnosticDone(profile?.id);
+  // Next best step: the diagnostic first, then the first unmastered topic whose prerequisites are secure
+  const next = nextConcept(concepts);
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
@@ -31,13 +31,15 @@ export default function StudentHome() {
                 <span className="next-icon"><Icon name="target" /></span>
                 <div>
                   <p className="tag">YOUR NEXT BEST STEP</p>
-                  {started.length === 0 ? (
+                  {!diagDone ? (
                     <><b>Take the 10-minute diagnostic</b><span>It shows which topics to practise first.</span></>
+                  ) : next ? (
+                    <><b>Practise {next.name}</b><span>{next.p !== null && next.p < 0.5 ? 'We noticed you might need extra practice on this topic.' : 'This is the next topic to secure in the learning order.'}</span></>
                   ) : (
-                    <><b>Practise {weakest.name}</b><span>We noticed you might need extra practice on this topic.</span></>
+                    <><b>Every topic mastered</b><span>Keep your skills fresh with mixed practice.</span></>
                   )}
                 </div>
-                <Link to="/practice" className="btn btn-primary">{started.length === 0 ? 'Start' : 'Practise'}</Link>
+                <Link to={!diagDone ? '/practice?mode=diagnostic' : next ? `/practice?concept=${next.id}` : '/practice'} className="btn btn-primary">{!diagDone ? 'Start' : 'Practise'}</Link>
               </div>
             </div>
             <div className="hero-stat">
@@ -58,7 +60,7 @@ export default function StudentHome() {
             {loading ? <p className="muted">Loading…</p> : concepts.map((c, i) => {
               const st = conceptStatus(c.p);
               return (
-                <Link to="/concepts" key={c.id} className="concept-card">
+                <Link to={`/practice?concept=${c.id}`} key={c.id} className="concept-card">
                   <span className="code-chip">C{String(i + 1).padStart(2, '0')}</span>
                   <b>{c.name}</b>
                   <span className={`status s-${st.cls}`}>{st.label}{c.p !== null && ` · ${Math.round(c.p * 100)}%`}</span>
@@ -75,7 +77,7 @@ export default function StudentHome() {
             <ul className="due">
               <li>
                 <span><b>Diagnostic quiz</b><small>{profile?.modules?.code} · about 10 minutes</small></span>
-                <span className={`pill-days ${started.length ? 'done' : ''}`}>{started.length ? 'Done' : 'Not started'}</span>
+                {diagDone ? <span className="pill-days done">Done</span> : <Link to="/practice?mode=diagnostic" className="pill-days">Not started</Link>}
               </li>
               <li>
                 <span><b>Weekly check-in quiz</b><small>Opens every Monday</small></span>

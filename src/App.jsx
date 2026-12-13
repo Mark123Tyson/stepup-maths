@@ -10,6 +10,9 @@ import LecturerHome from './pages/LecturerHome';
 import AdminConcepts from './pages/AdminConcepts';
 import AdminUsers from './pages/AdminUsers';
 import Soon from './pages/Soon';
+import Practice from './pages/Practice';
+import ProgressPage from './pages/Progress';
+import AdminQuestions from './pages/AdminQuestions';
 
 export default function App() {
   const { session, profile, loading, error, signOut } = useAuth();
@@ -35,7 +38,7 @@ export default function App() {
     return (
       <Routes>
         <Route path="/" element={<AdminConcepts />} />
-        <Route path="/questions" element={<Soon phase={2} icon="book" what="Add questions and resources (videos, text guides, quizzes) for each concept." />} />
+        <Route path="/questions" element={<AdminQuestions />} />
         <Route path="/users" element={<AdminUsers />} />
         {common}
         <Route path="*" element={<Navigate to="/" />} />
@@ -46,8 +49,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<StudentHome />} />
       <Route path="/concepts" element={<Concepts />} />
-      <Route path="/practice" element={<Soon phase={2} icon="target" what="The diagnostic quiz and practice questions for each concept, with your mastery updating as you answer." />} />
-      <Route path="/progress" element={<Soon phase={2} icon="progress" what="How your mastery of each concept has changed week by week." />} />
+      <Route path="/practice" element={<Practice />} />
+      <Route path="/progress" element={<ProgressPage />} />
       <Route path="/tutor" element={<Soon phase={4} icon="chat" what="A Socratic AI tutor that answers with hints and questions, never final answers to graded work." />} />
       {common}
       <Route path="*" element={<Navigate to="/" />} />

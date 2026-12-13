@@ -29,3 +29,31 @@ export function conceptStatus(p) {
   if (p >= 0.5) return { label: 'Getting there', cls: 'info' };
   return { label: 'Extra practice', cls: 'warn' };
 }
+
+// Has this student finished the diagnostic?
+export function useDiagnosticDone(userId) {
+  const [done, setDone] = useState(null);
+  useEffect(() => {
+    if (!userId) return;
+    supabase.from('attempts').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('source', 'diagnostic')
+      .then(({ count }) => setDone((count || 0) > 0));
+  }, [userId]);
+  return done;
+}
+
+// The next concept to work on: the first one, in learning order, that is not mastered
+// and whose prerequisites are reasonably secure; otherwise the weakest one.
+export function nextConcept(concepts) {
+  const byId = Object.fromEntries(concepts.map((c) => [c.id, c]));
+  const p = (c) => c.p ?? c.p_init ?? 0;
+  const open = concepts.filter((c) => p(c) < MASTERED);
+  if (!open.length) return null;
+  const ready = open.find((c) => c.prerequisites.every((id) => byId[id] && p(byId[id]) >= 0.7));
+  return ready || [...open].sort((a, b) => p(a) - p(b))[0];
+}
+
+export const shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};

@@ -217,3 +217,55 @@ input:focus, select:focus { outline: 2px solid var(--blue-light); outline-offset
 }
 .burger { flex-direction: column; gap: 4px; }
 .burger span { display: block; width: 20px; height: 2px; background: currentColor; border-radius: 2px; }
+
+/* Phase 2: practice, diagnostic, progress, question bank */
+textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
+textarea:focus { outline: 2px solid var(--blue-light); outline-offset: 1px; border-color: transparent; }
+.btn.sm { padding: 6px 12px; font-size: .85rem; }
+.btn.danger { color: #ff8a93; } .btn.danger:hover { border-color: var(--red); color: #ff8a93; }
+.topic-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.topic-bar label { display: grid; gap: 6px; color: var(--muted); font-size: .9rem; font-weight: 500; min-width: min(360px, 100%); }
+.intro-card { max-width: 720px; border-top: 3px solid var(--gold); }
+.practice-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
+.q-card { max-width: 760px; }
+.q-prompt { font-size: 1.3rem; font-weight: 600; line-height: 1.45; margin: 6px 0 18px; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.choice-btn { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer; font-size: 1.02rem; transition: .15s; }
+.choice-btn:hover:not(:disabled) { border-color: var(--blue-light); }
+.choice-btn.picked, .choice-btn.picked:hover:not(:disabled) { border-color: var(--gold); background: rgba(212, 175, 55, .1); box-shadow: inset 0 0 0 1px var(--gold); }
+.choice-btn.right { border-color: var(--green); background: rgba(61, 220, 132, .12); }
+.choice-btn.wrong { border-color: var(--red); background: rgba(230, 57, 70, .12); }
+.choice-btn:disabled { cursor: default; }
+.feedback { padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; border-left: 3px solid; }
+.feedback.ok { background: rgba(61, 220, 132, .08); border-color: var(--green); }
+.feedback.no { background: rgba(230, 57, 70, .08); border-color: var(--red); }
+.feedback p { margin: 6px 0 0; color: var(--muted); }
+.mastery-card .big { margin-top: 6px; }
+.q-progress { display: flex; align-items: center; gap: 14px; max-width: 760px; margin-bottom: 14px; color: var(--muted); font-size: .9rem; }
+.q-progress .bar { flex: 1; margin: 0; }
+.summary-list { margin: 16px 0 20px; }
+.summary-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.summary-row .bar.thin { margin: 0; width: 100px; }
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stat .big { font-size: 2.4rem; margin-top: 6px; }
+.trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.trend-card { display: grid; gap: 8px; margin: 0; }
+.trend-card .section-head { margin: 0; }
+.trend { width: 100%; height: 70px; }
+.trend-line { fill: none; stroke: var(--blue-light); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.trend-goal { stroke: var(--gold); stroke-width: 1; stroke-dasharray: 4 4; opacity: .6; }
+.trend-dot { fill: var(--gold-light); }
+.answer-edit { display: grid; gap: 8px; }
+.answer-line { display: flex !important; grid-template-columns: none; align-items: center; gap: 10px; }
+.answer-line input[type=radio] { width: 20px; height: 20px; flex: none; accent-color: var(--gold); }
+a.pill-days:hover { color: #fff; }
+@media (max-width: 900px) { .practice-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .choices { grid-template-columns: 1fr; }
+  .q-prompt { font-size: 1.15rem; }
+  .stat-row { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat { padding: 14px; }
+  .stat .big { font-size: 1.7rem; }
+  .stat .tag { font-size: .58rem; }
+  .summary-row .bar.thin { display: none; }
+}

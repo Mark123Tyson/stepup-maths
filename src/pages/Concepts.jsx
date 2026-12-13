@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import Shell from '../layout/Shell';
 import { useAuth } from '../auth';
 import { useConcepts, conceptStatus } from '../data';
@@ -24,6 +25,7 @@ export default function Concepts() {
               <div className="row-end">
                 <span className={`status s-${st.cls}`}>{st.label}</span>
                 <div className="bar thin"><span style={{ width: `${Math.round((c.p ?? 0) * 100)}%` }} /></div>
+                <Link to={`/practice?concept=${c.id}`} className="small">Practise →</Link>
               </div>
             </article>
           );
