@@ -4,7 +4,7 @@ import { useAuth, displayName, setupDone } from '../auth';
 import Icon from '../Icon';
 import { useTheme } from '../theme';
 
-// Sidebar groups per role, in the VClass pattern (Learning / Support / Account)
+// Sidebar groups per role
 const NAV = {
   student: [
     ['LEARNING', [['/', 'Home', 'home'], ['/concepts', 'My Concepts', 'book'], ['/practice', 'Practice', 'target'], ['/progress', 'My Progress', 'progress']]],

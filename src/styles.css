@@ -500,7 +500,7 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 .settings-grid > .card:only-child { max-width: 520px; }
 
 
-/* ---------- Light theme (default): VClass-style clarity in the portfolio palette ---------- */
+/* ---------- Light theme (default) ---------- */
 :root[data-theme="light"] {
   --bg: #f2f5fa;
   --panel: #f7f9fc;
