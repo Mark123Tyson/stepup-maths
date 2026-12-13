@@ -57,3 +57,10 @@ export const shuffle = (arr) => {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
+
+export const RISK = {
+  'Safe': { cls: 'good', student: 'On track', tip: 'Keep practising a little each week to stay there.' },
+  'Needs Practice': { cls: 'info', student: 'Some extra practice will help', tip: 'A few short sessions on the topics below should move you forward.' },
+  'At Risk of Conceptual Struggle': { cls: 'warn', student: 'We noticed you might need extra support', tip: 'This is not a mark. Your lecturer may get in touch to help, and practising the topics below is the best next step.' },
+  'No recent data': { cls: 'neutral', student: 'We have not seen you practise lately', tip: 'Take the diagnostic or a short practice session so the app can help you.' },
+};

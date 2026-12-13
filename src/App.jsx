@@ -13,6 +13,9 @@ import Soon from './pages/Soon';
 import Practice from './pages/Practice';
 import ProgressPage from './pages/Progress';
 import AdminQuestions from './pages/AdminQuestions';
+import StudentDetail from './pages/StudentDetail';
+import Heatmap from './pages/Heatmap';
+import Appeals from './pages/Appeals';
 
 export default function App() {
   const { session, profile, loading, error, signOut } = useAuth();
@@ -26,9 +29,10 @@ export default function App() {
     return (
       <Routes>
         <Route path="/" element={<LecturerHome />} />
-        <Route path="/heatmap" element={<Soon phase={3} icon="layers" what="A grid of concepts against students, coloured by mastery, so you can reteach what most of the class missed." />} />
+        <Route path="/student/:id" element={<StudentDetail />} />
+        <Route path="/heatmap" element={<Heatmap />} />
         <Route path="/alerts" element={<Soon phase={4} icon="alert" what="Support Alerts appear when a student keeps asking the tutor for direct answers, a sign they are stuck and may need you." />} />
-        <Route path="/appeals" element={<Soon phase={3} icon="flag" what="Students can appeal an early-warning flag; you review and decide here." />} />
+        <Route path="/appeals" element={<Appeals />} />
         {common}
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

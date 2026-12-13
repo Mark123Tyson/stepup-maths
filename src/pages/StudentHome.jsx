@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Shell from '../layout/Shell';
 import Icon from '../Icon';
 import { useAuth, displayName } from '../auth';
+import WeeklyCheck from '../components/WeeklyCheck';
 import { useConcepts, conceptStatus, MASTERED, useDiagnosticDone, nextConcept } from '../data';
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -72,6 +73,7 @@ export default function StudentHome() {
         </div>
 
         <aside className="home-side">
+          {profile && !profile.opted_out && <WeeklyCheck userId={profile.id} />}
           <section className="card">
             <div className="section-head"><h3>Due soon</h3></div>
             <ul className="due">
@@ -80,8 +82,8 @@ export default function StudentHome() {
                 {diagDone ? <span className="pill-days done">Done</span> : <Link to="/practice?mode=diagnostic" className="pill-days">Not started</Link>}
               </li>
               <li>
-                <span><b>Weekly check-in quiz</b><small>Opens every Monday</small></span>
-                <span className="pill-days later">Phase 2</span>
+                <span><b>Weekly check</b><small>Runs by itself every Monday morning</small></span>
+                <span className="pill-days later">Mondays</span>
               </li>
             </ul>
           </section>
