@@ -269,3 +269,6 @@ a.pill-days:hover { color: #fff; }
   .stat .tag { font-size: .58rem; }
   .summary-row .bar.thin { display: none; }
 }
+.note.wait { display: grid; gap: 4px; background: rgba(212, 175, 55, .1); color: var(--muted); border-left: 3px solid var(--gold); }
+.note.wait > b { color: var(--gold-light); }
+.note.wait span b { color: var(--text); }
