@@ -566,3 +566,7 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 .text-ok { color: var(--green); } .text-err { color: var(--danger-text); }
 @media (max-width: 700px) { .person-edit { grid-template-columns: 1fr; } .people-head input { min-width: 0; width: 100%; } }
 #delete { max-width: 820px; }
+/* Next-step box: let the button drop below the text when space is tight (laptop widths) */
+.next-step { flex-wrap: wrap; }
+.next-step > div { min-width: 190px; }
+@media (max-width: 1300px) { .hero-card { grid-template-columns: minmax(0, 1fr) 220px; } }
