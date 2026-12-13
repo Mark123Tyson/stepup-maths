@@ -85,7 +85,7 @@ export default function Shell({ children, title, crumbs = [] }) {
                 <div className="menu-scrim" onClick={() => setMenu(false)} />
                 <div className="menu-pop" role="menu">
                   <div className="menu-who"><b>{name}</b><small>{role === 'student' ? profile?.student_code : user?.email}</small></div>
-                  <Link to="/profile" role="menuitem" onClick={() => setMenu(false)}><Icon name="user" size={18} />Profile &amp; Settings</Link>
+                  {pathname !== '/profile' && <Link to="/profile" role="menuitem" onClick={() => setMenu(false)}><Icon name="user" size={18} />Profile &amp; Settings</Link>}
                   <button type="button" role="menuitem" className="menu-logout" onClick={signOut}><Icon name="logout" size={18} />Log out</button>
                 </div>
               </>
