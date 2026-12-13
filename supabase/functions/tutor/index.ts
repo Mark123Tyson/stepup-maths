@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
 
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) return json({ error: 'not_configured' }, 503);
-  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-latest';
+  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-lite-latest';
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
@@ -63,9 +63,11 @@ Deno.serve(async (req) => {
     context = `\n\nStudent's current mastery (use it to pitch hints, do not recite it): ${lines.join('; ')}.${topic ? ` They are asking about: ${topic}.` : ''}`;
   }
 
-  // Keep thinking low so replies come quickly; fall back if a model rejects the setting
+  // Keep thinking minimal so replies come quickly; fall back if a model rejects the setting
+  // Give up after 25 seconds so students get a clear message instead of an endless wait
   const ask = (lowThinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
+    signal: AbortSignal.timeout(25000),
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM + context }] },
@@ -73,7 +75,7 @@ Deno.serve(async (req) => {
       generationConfig: {
         temperature: 0.4,
         maxOutputTokens: 2048,
-        ...(lowThinking ? { thinkingConfig: { thinkingLevel: Deno.env.get('GEMINI_THINKING') || 'low' } } : {}),
+        ...(lowThinking ? { thinkingConfig: { thinkingLevel: Deno.env.get('GEMINI_THINKING') || 'minimal' } } : {}),
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
@@ -84,10 +86,16 @@ Deno.serve(async (req) => {
     }),
   });
   const t0 = Date.now();
-  let res = await ask(true);
-  if (res.status === 400) {
-    console.warn('thinkingConfig rejected, retrying without it', (await res.text()).slice(0, 300));
-    res = await ask(false);
+  let res: Response;
+  try {
+    res = await ask(true);
+    if (res.status === 400) {
+      console.warn('thinkingConfig rejected, retrying without it', (await res.text()).slice(0, 300));
+      res = await ask(false);
+    }
+  } catch (e) {
+    console.error('gemini timeout or network', String(e), Date.now() - t0);
+    return json({ error: 'busy' }, 504);
   }
   console.log('gemini ms', Date.now() - t0, 'status', res.status);
   if (!res.ok) {
