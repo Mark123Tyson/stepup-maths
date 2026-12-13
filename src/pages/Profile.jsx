@@ -11,7 +11,7 @@ import { useLocation } from 'react-router-dom';
 const ROLE = { student: 'Student', lecturer: 'Lecturer', admin: 'Administrator' };
 
 export default function Profile() {
-  const { profile, identity, user, refresh } = useAuth();
+  const { profile, identity, user, refresh, signOut } = useAuth();
   const name = displayName(identity, user);
   const [editing, setEditing] = useState(false);
   const [newName, setNewName] = useState({ first: identity?.first_name || '', last: identity?.last_name || '' });
@@ -97,6 +97,9 @@ export default function Profile() {
 
       <div className="section-head" id="settings" style={{ marginTop: 26 }}><h3>Settings</h3></div>
       <AccountSettings />
+      <div className="logout-row">
+        <button type="button" className="btn btn-ghost danger" onClick={signOut}><Icon name="logout" size={18} />Log out</button>
+      </div>
     </Shell>
   );
 }

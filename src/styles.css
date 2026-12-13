@@ -598,3 +598,16 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 .name-edit input { max-width: 200px; }
 .person-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
 @media (max-width: 700px) { .person-edit { grid-template-columns: 1fr; } }
+
+/* Phone menu: fit the real visible screen (browser bars included) and keep Log out in view */
+.side { height: 100vh; height: 100dvh; }
+@media (max-width: 900px), (max-height: 760px) {
+  .side { padding: 14px 12px; }
+  .brand { padding-bottom: 12px; margin-bottom: 8px; }
+  .side-group { margin-bottom: 6px; }
+  .side-group p { margin: 4px 12px 2px; }
+  .side-group a { padding: 8px 12px; }
+  .side-logout { position: sticky; bottom: 0; background: var(--panel); box-shadow: 0 -10px 14px -6px var(--panel); padding: 12px; }
+  .side-version { display: none; }
+}
+.logout-row { margin-top: 22px; }
