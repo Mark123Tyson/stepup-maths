@@ -1,0 +1,85 @@
+import React, { useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useAuth, displayName } from '../auth';
+import Icon from '../Icon';
+
+// Sidebar groups per role, in the VClass pattern (Learning / Support / Account)
+const NAV = {
+  student: [
+    ['LEARNING', [['/', 'Home', 'home'], ['/concepts', 'My Concepts', 'book'], ['/practice', 'Practice', 'target'], ['/progress', 'My Progress', 'progress']]],
+    ['SUPPORT', [['/tutor', 'AI Tutor', 'chat']]],
+    ['ACCOUNT', [['/settings', 'Settings', 'settings']]],
+  ],
+  lecturer: [
+    ['TEACHING', [['/', 'Class Overview', 'users'], ['/heatmap', 'Concept Heatmap', 'layers'], ['/alerts', 'Support Alerts', 'alert'], ['/appeals', 'Appeals', 'flag']]],
+    ['ACCOUNT', [['/settings', 'Settings', 'settings']]],
+  ],
+  admin: [
+    ['CONTENT', [['/', 'Concepts', 'layers'], ['/questions', 'Question Bank', 'book']]],
+    ['PEOPLE', [['/users', 'Users & Roles', 'users']]],
+    ['ACCOUNT', [['/settings', 'Settings', 'settings']]],
+  ],
+};
+const ROLE_LABEL = { student: 'Student', lecturer: 'Lecturer', admin: 'Admin' };
+
+export function pageTitle(pathname, role) {
+  for (const [, items] of NAV[role] || []) for (const [to, label] of items) if (to === pathname) return label;
+  return 'StepUp Maths';
+}
+
+export default function Shell({ children, title, crumbs = [] }) {
+  const { profile, identity, user, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const role = profile?.role || 'student';
+  const name = displayName(identity, user);
+  const heading = title || pageTitle(pathname, role);
+
+  return (
+    <div className="shell">
+      <aside className={`side${open ? ' open' : ''}`}>
+        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+          <img src="/icon.svg" alt="" width="40" height="40" />
+          <span><small>MATHS SUPPORT</small><b>StepUp Maths</b></span>
+        </Link>
+        {NAV[role].map(([group, items]) => (
+          <nav key={group} className="side-group" aria-label={group}>
+            <p>{group}</p>
+            {items.map(([to, label, icon]) => (
+              <NavLink key={to} to={to} end onClick={() => setOpen(false)}><Icon name={icon} />{label}</NavLink>
+            ))}
+          </nav>
+        ))}
+        <button type="button" className="side-logout" onClick={signOut}><Icon name="logout" />Log out</button>
+        <p className="side-version">StepUp Maths · pilot 0.1</p>
+      </aside>
+      {open && <div className="scrim" onClick={() => setOpen(false)} />}
+
+      <div className="main">
+        <header className="top">
+          <button type="button" className="burger" aria-label="Menu" onClick={() => setOpen(true)}><span /><span /><span /></button>
+          <h1 className="top-title">{heading}</h1>
+          <span className="role-chip">{ROLE_LABEL[role]}</span>
+          <div className="top-user">
+            <span><b>{name}</b><small>{profile?.student_code || user?.email}</small></span>
+            <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+          </div>
+        </header>
+
+        <div className="content">
+          <p className="crumbs">
+            <Link to="/" aria-label="Home"><Icon name="home" size={18} /></Link>
+            {[...crumbs, heading].filter((c, i, a) => !(i === a.length - 1 && heading === 'Home')).map((c) => (
+              <span key={c}> › {c}</span>
+            ))}
+          </p>
+          {children}
+        </div>
+      </div>
+
+      {role === 'student' && pathname !== '/tutor' && (
+        <Link to="/tutor" className="tutor-fab"><Icon name="spark" size={22} /><span>Ask the tutor</span></Link>
+      )}
+    </div>
+  );
+}
