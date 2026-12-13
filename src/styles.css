@@ -468,3 +468,5 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 .invite-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
 .auth-art .eyebrow { margin-top: 18px; }
 @media (max-width: 700px) { .invite-form { grid-template-columns: 1fr; } }
+.staff-note { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 46ch; }
+.staff-note b { color: var(--gold-light); }

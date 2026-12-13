@@ -3,8 +3,6 @@ import Shell from '../layout/Shell';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
 
-const STAFF_LINK = `${window.location.origin}/staff`;
-
 export default function AdminUsers() {
   const { user } = useAuth();
   const [rows, setRows] = useState(null);
@@ -12,7 +10,6 @@ export default function AdminUsers() {
   const [invites, setInvites] = useState([]);
   const [form, setForm] = useState({ email: '', module_id: '' });
   const [msg, setMsg] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   const load = async () => {
     const [{ data: p }, { data: m }, { data: inv }] = await Promise.all([
@@ -30,7 +27,7 @@ export default function AdminUsers() {
     const email = form.email.trim().toLowerCase();
     const { error } = await supabase.from('staff_invites').insert({ email, module_id: form.module_id, invited_by: user.id });
     if (error) setMsg({ err: true, text: error.code === '23505' ? 'That email is already on the invite list.' : error.message });
-    else { setMsg({ text: `Invited ${email}. Send them the staff link below.` }); setForm({ ...form, email: '' }); load(); }
+    else { setMsg({ text: `Added ${email}. Let them know they can now create their account on StepUp Maths with that email.` }); setForm({ ...form, email: '' }); load(); }
   };
   const removeInvite = async (id) => { await supabase.from('staff_invites').delete().eq('id', id); load(); };
   const setRole = async (id, role) => { await supabase.from('profiles').update({ role }).eq('id', id); load(); };
@@ -39,28 +36,22 @@ export default function AdminUsers() {
     else await supabase.from('lecturer_modules').delete().match({ lecturer_id: id, module_id: moduleId });
     load();
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(STAFF_LINK); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ } };
 
   const label = { student: 'Student', lecturer: 'Lecturer', admin: 'Main admin' };
 
   return (
     <Shell>
       <section className="card">
-        <h3>Invite a lecturer</h3>
-        <p className="muted">Add the lecturer's email and their module, then send them the staff link. When they sign up or sign in there with that email, their account becomes a lecturer account for that module. Everyone else who signs up is a student.</p>
+        <h3>Add a lecturer</h3>
+        <p className="muted">When a lecturer sends you their details (name, staff ID or card, and email), check them, then add their email and module here. When they create an account or sign in with that email on the normal StepUp Maths page, it becomes a lecturer account for that module automatically. Everyone else who signs up is a student.</p>
         <form className="invite-form" onSubmit={invite}>
-          <input type="email" placeholder="lecturer@vu.ac.ug" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required aria-label="Lecturer's email" />
+          <input type="email" placeholder="Lecturer's email, e.g. name@vu.ac.ug" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required aria-label="Lecturer's email" />
           <select value={form.module_id} onChange={(e) => setForm({ ...form, module_id: e.target.value })} aria-label="Module">
             {modules.map((m) => <option key={m.id} value={m.id}>{m.code} · {m.name}</option>)}
           </select>
-          <button className="btn btn-primary">Invite</button>
+          <button className="btn btn-primary">Add lecturer</button>
         </form>
         {msg && <p className={`note${msg.err ? ' err' : ''}`} style={{ marginTop: 12 }}>{msg.text}</p>}
-        <div className="staff-link">
-          <span className="small">Staff link</span>
-          <code>{STAFF_LINK}</code>
-          <button type="button" className="btn btn-ghost sm" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-        </div>
         {invites.length > 0 && (
           <div className="invite-list">
             {invites.map((i) => (
