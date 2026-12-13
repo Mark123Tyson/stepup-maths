@@ -24,6 +24,7 @@ export default function Tutor() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
+  const [slow, setSlow] = useState(false);
   const end = useRef(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [msgs, busy]);
 
@@ -31,9 +32,10 @@ export default function Tutor() {
     const q = (t ?? text).trim();
     if (!q || busy) return;
     const next = [...msgs, { role: 'user', text: q }];
-    setMsgs(next); setText(''); setBusy(true); setErr(null);
+    setMsgs(next); setText(''); setBusy(true); setErr(null); setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 8000);
     const { data, error } = await supabase.functions.invoke('tutor', { body: { messages: next, concept_id: topic || null } });
-    setBusy(false);
+    clearTimeout(timer); setBusy(false); setSlow(false);
     if (error) {
       let code = 'tutor_unavailable';
       try { code = (await error.context.json()).error || code; } catch { /* keep default */ }
@@ -64,6 +66,7 @@ export default function Tutor() {
             )}
             {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}>{m.text}</div>)}
             {busy && <div className="bubble tutor typing"><span /><span /><span /></div>}
+            {busy && slow && <p className="small">Still thinking about your question…</p>}
             {err && <p className="note err">{err}</p>}
             <div ref={end} />
           </div>

@@ -63,7 +63,8 @@ Deno.serve(async (req) => {
     context = `\n\nStudent's current mastery (use it to pitch hints, do not recite it): ${lines.join('; ')}.${topic ? ` They are asking about: ${topic}.` : ''}`;
   }
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  // Keep thinking low so replies come quickly; fall back if a model rejects the setting
+  const ask = (lowThinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
@@ -71,7 +72,8 @@ Deno.serve(async (req) => {
       contents: msgs.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text.slice(0, 1500) }] })),
       generationConfig: {
         temperature: 0.4,
-        maxOutputTokens: 1024,
+        maxOutputTokens: 2048,
+        ...(lowThinking ? { thinkingConfig: { thinkingLevel: Deno.env.get('GEMINI_THINKING') || 'low' } } : {}),
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
@@ -81,12 +83,19 @@ Deno.serve(async (req) => {
       },
     }),
   });
+  const t0 = Date.now();
+  let res = await ask(true);
+  if (res.status === 400) {
+    console.warn('thinkingConfig rejected, retrying without it', (await res.text()).slice(0, 300));
+    res = await ask(false);
+  }
+  console.log('gemini ms', Date.now() - t0, 'status', res.status);
   if (!res.ok) {
     console.error('gemini', res.status, (await res.text()).slice(0, 500));
     return json({ error: res.status === 429 ? 'busy' : 'tutor_unavailable' }, 502);
   }
   const out = await res.json();
-  const raw = out?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
+  const raw = out?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('') || '';
   let parsed = { reply: '', asked_for_answer: false };
   try { parsed = JSON.parse(raw); } catch { parsed.reply = raw; }
   if (!parsed.reply) return json({ error: 'tutor_unavailable' }, 502);
