@@ -60,7 +60,11 @@ export function AuthProvider({ children }) {
 export const useAuth = () => useContext(AuthContext);
 
 export function displayName(identity, user) {
-  return identity?.full_name || user?.email?.split('@')[0] || 'there';
+  return identity?.full_name || [identity?.first_name, identity?.last_name].filter(Boolean).join(' ') || user?.email?.split('@')[0] || 'there';
+}
+// The name used to greet someone
+export function firstName(identity, user) {
+  return identity?.first_name || displayName(identity, user).split(' ')[0];
 }
 
 // A student is ready to learn once they have given consent and chosen a module

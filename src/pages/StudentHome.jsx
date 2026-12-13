@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Shell from '../layout/Shell';
 import Icon from '../Icon';
-import { useAuth, displayName } from '../auth';
+import { useAuth, firstName } from '../auth';
 import WeeklyCheck from '../components/WeeklyCheck';
 import { useConcepts, conceptStatus, MASTERED, useDiagnosticDone, nextConcept, dueForReview } from '../data';
 
@@ -22,7 +22,7 @@ function Ring({ value }) {
 export default function StudentHome() {
   const { profile, identity, user } = useAuth();
   const { concepts, loading } = useConcepts(profile);
-  const first = displayName(identity, user).split(' ')[0];
+  const first = firstName(identity, user);
   const mastered = concepts.filter((c) => c.p !== null && c.p >= MASTERED).length;
   const diagDone = useDiagnosticDone(profile?.id);
   // Next best step: the diagnostic first, then the first unmastered topic whose prerequisites are secure

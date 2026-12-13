@@ -594,3 +594,7 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 .tick.soft { border-style: dashed; }
 @media (max-width: 1300px) { .hero-card { grid-template-columns: minmax(0, 1fr) 190px; } }
 @media (max-width: 1100px) { .hero-card { grid-template-columns: 1fr; } .hero-ring { grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 18px; } .ring { width: 120px; height: 120px; } .ring-label b { font-size: 2.1rem; } }
+.name-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.name-edit input { max-width: 200px; }
+.person-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+@media (max-width: 700px) { .person-edit { grid-template-columns: 1fr; } }

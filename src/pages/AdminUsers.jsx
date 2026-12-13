@@ -21,7 +21,7 @@ export default function AdminUsers() {
 
   const load = async () => {
     const [{ data: p }, { data: m }, { data: inv }] = await Promise.all([
-      supabase.from('profiles').select('id, role, student_code, module_id, identities(full_name), lecturer_modules(module_id)').order('created_at'),
+      supabase.from('profiles').select('id, role, student_code, module_id, identities(full_name, first_name, last_name), lecturer_modules(module_id)').order('created_at'),
       supabase.from('modules').select('id, code, name').order('code'),
       supabase.from('staff_invites').select('id, email, module_id, accepted_at, created_at, modules(code)').order('created_at', { ascending: false }),
     ]);
@@ -63,8 +63,8 @@ export default function AdminUsers() {
   // Admin corrects a person's name and, for students, their module
   const saveEdit = async (e) => {
     e.preventDefault();
-    const name = edit.name.trim();
-    const { error: e1 } = await supabase.from('identities').update({ full_name: name }).eq('user_id', edit.id);
+    const name = `${edit.first.trim()} ${edit.last.trim()}`.trim();
+    const { error: e1 } = await supabase.from('identities').update({ first_name: edit.first.trim(), last_name: edit.last.trim() }).eq('user_id', edit.id);
     const { error: e2 } = edit.role === 'student'
       ? await supabase.from('profiles').update({ module_id: edit.module_id || null }).eq('id', edit.id) : { error: null };
     const err = e1 || e2;
@@ -139,7 +139,8 @@ export default function AdminUsers() {
           <article key={r.id} className="list-row person-row">
             {edit?.id === r.id ? (
               <form className="person-edit" onSubmit={saveEdit}>
-                <label>Full name<input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required maxLength={80} autoFocus /></label>
+                <label>First name<input value={edit.first} onChange={(e) => setEdit({ ...edit, first: e.target.value })} required maxLength={40} autoFocus /></label>
+                <label>Last name<input value={edit.last} onChange={(e) => setEdit({ ...edit, last: e.target.value })} required maxLength={40} /></label>
                 {r.role === 'student' && (
                   <label>Module
                     <select value={edit.module_id || ''} onChange={(e) => setEdit({ ...edit, module_id: e.target.value })}>
@@ -171,7 +172,7 @@ export default function AdminUsers() {
                   }) : '—'}
                 </span>
                 <span className="col narrow">
-                  <button type="button" className="icon-btn" onClick={() => { setEditMsg(null); setEdit({ id: r.id, role: r.role, name: r.identities?.full_name || '', module_id: r.module_id }); }}>
+                  <button type="button" className="icon-btn" onClick={() => { setEditMsg(null); setEdit({ id: r.id, role: r.role, first: r.identities?.first_name || '', last: r.identities?.last_name || '', module_id: r.module_id }); }}>
                     <Icon name="pencil" size={14} />Edit
                   </button>
                 </span>

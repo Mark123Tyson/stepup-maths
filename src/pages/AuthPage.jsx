@@ -3,7 +3,7 @@ import { supabase } from '../supabase';
 
 export default function AuthPage() {
   const [mode, setMode] = useState('signin');
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ first: '', last: '', email: '', password: '' });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -34,10 +34,11 @@ export default function AuthPage() {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setMsg(null);
-    const { email, password, name } = form;
+    const { email, password } = form;
+    const first = form.first.trim(), last = form.last.trim();
     const { error, data } = mode === 'signin'
       ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: window.location.origin } });
+      : await supabase.auth.signUp({ email, password, options: { data: { first_name: first, last_name: last, full_name: `${first} ${last}`.trim() }, emailRedirectTo: window.location.origin } });
     setBusy(false);
     const limited = error && (error.code === 'over_email_send_rate_limit' || error.status === 429 || /rate limit/i.test(error.message));
     if (limited) { startWait(); setMsg(null); }
@@ -64,7 +65,12 @@ export default function AuthPage() {
           <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'on' : ''} onClick={() => setMode('signup')}>Create account</button>
         </div>
         <form onSubmit={submit} className="form">
-          {mode === 'signup' && <label>Full name<input value={form.name} onChange={set('name')} required autoComplete="name" /></label>}
+          {mode === 'signup' && (
+            <div className="name-pair">
+              <label>First name<input value={form.first} onChange={set('first')} required autoComplete="given-name" maxLength={40} /></label>
+              <label>Last name<input value={form.last} onChange={set('last')} required autoComplete="family-name" maxLength={40} /></label>
+            </div>
+          )}
           <label>Email<input type="email" value={form.email} onChange={set('email')} required autoComplete="email" /></label>
           <label>Password<input type="password" value={form.password} onChange={set('password')} required minLength={8}
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} /></label>

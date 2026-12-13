@@ -14,7 +14,7 @@ export default function Profile() {
   const { profile, identity, user, refresh } = useAuth();
   const name = displayName(identity, user);
   const [editing, setEditing] = useState(false);
-  const [newName, setNewName] = useState(identity?.full_name || '');
+  const [newName, setNewName] = useState({ first: identity?.first_name || '', last: identity?.last_name || '' });
   const [busy, setBusy] = useState(false);
   const [stats, setStats] = useState(null);
   const [teaches, setTeaches] = useState([]);
@@ -40,7 +40,7 @@ export default function Profile() {
 
   const saveName = async (e) => {
     e.preventDefault(); setBusy(true);
-    await supabase.from('identities').update({ full_name: newName.trim() }).eq('user_id', user.id);
+    await supabase.from('identities').update({ first_name: newName.first.trim(), last_name: newName.last.trim() }).eq('user_id', user.id);
     await refresh(); setBusy(false); setEditing(false);
   };
 
@@ -51,9 +51,10 @@ export default function Profile() {
         <div className="grow">
           {editing ? (
             <form className="name-edit" onSubmit={saveName}>
-              <input value={newName} onChange={(e) => setNewName(e.target.value)} required maxLength={80} aria-label="Full name" autoFocus />
+              <input value={newName.first} onChange={(e) => setNewName({ ...newName, first: e.target.value })} required maxLength={40} placeholder="First name" aria-label="First name" autoFocus />
+              <input value={newName.last} onChange={(e) => setNewName({ ...newName, last: e.target.value })} required maxLength={40} placeholder="Last name" aria-label="Last name" />
               <button className="btn btn-primary sm" disabled={busy}>Save</button>
-              <button type="button" className="btn btn-ghost sm" onClick={() => { setEditing(false); setNewName(identity?.full_name || ''); }}>Cancel</button>
+              <button type="button" className="btn btn-ghost sm" onClick={() => { setEditing(false); setNewName({ first: identity?.first_name || '', last: identity?.last_name || '' }); }}>Cancel</button>
             </form>
           ) : (
             <h2>{name} <button type="button" className="icon-btn" onClick={() => setEditing(true)}><Icon name="pencil" size={14} />Edit name</button></h2>

@@ -1,29 +1,46 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth, setupDone } from './auth';
 import AuthPage from './pages/AuthPage';
 import NeedsSetup from './components/NeedsSetup';
 
-// Each screen is downloaded only when it is first opened, so the app starts quickly
-const Onboarding = lazy(() => import('./pages/Onboarding'));
-const StudentHome = lazy(() => import('./pages/StudentHome'));
-const Concepts = lazy(() => import('./pages/Concepts'));
-const LecturerHome = lazy(() => import('./pages/LecturerHome'));
-const AdminConcepts = lazy(() => import('./pages/AdminConcepts'));
-const AdminUsers = lazy(() => import('./pages/AdminUsers'));
-const Practice = lazy(() => import('./pages/Practice'));
-const ProgressPage = lazy(() => import('./pages/Progress'));
-const AdminQuestions = lazy(() => import('./pages/AdminQuestions'));
-const StudentDetail = lazy(() => import('./pages/StudentDetail'));
-const Heatmap = lazy(() => import('./pages/Heatmap'));
-const Appeals = lazy(() => import('./pages/Appeals'));
-const Tutor = lazy(() => import('./pages/Tutor'));
-const Alerts = lazy(() => import('./pages/Alerts'));
-const AdminExport = lazy(() => import('./pages/AdminExport'));
-const Feedback = lazy(() => import('./pages/Feedback'));
-const Privacy = lazy(() => import('./pages/Privacy'));
-const MyData = lazy(() => import('./pages/MyData'));
-const Profile = lazy(() => import('./pages/Profile'));
+// Each screen is its own small file. After the app opens, all screens are fetched quietly in the
+// background so links open instantly. If a file has gone (the app was updated while open), reload
+// once to pick up the new version instead of getting stuck.
+const loaders = [];
+function screen(load) {
+  const safe = () => load().catch((err) => {
+    try {
+      if (!sessionStorage.getItem('stepup-reloaded')) { sessionStorage.setItem('stepup-reloaded', '1'); window.location.reload(); return new Promise(() => {}); }
+    } catch { /* ignore */ }
+    throw err;
+  });
+  loaders.push(safe);
+  return lazy(safe);
+}
+function preloadScreens() {
+  const go = () => loaders.forEach((l) => l().catch(() => {}));
+  if ('requestIdleCallback' in window) window.requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
+}
+const Onboarding = screen(() => import('./pages/Onboarding'));
+const StudentHome = screen(() => import('./pages/StudentHome'));
+const Concepts = screen(() => import('./pages/Concepts'));
+const LecturerHome = screen(() => import('./pages/LecturerHome'));
+const AdminConcepts = screen(() => import('./pages/AdminConcepts'));
+const AdminUsers = screen(() => import('./pages/AdminUsers'));
+const Practice = screen(() => import('./pages/Practice'));
+const ProgressPage = screen(() => import('./pages/Progress'));
+const AdminQuestions = screen(() => import('./pages/AdminQuestions'));
+const StudentDetail = screen(() => import('./pages/StudentDetail'));
+const Heatmap = screen(() => import('./pages/Heatmap'));
+const Appeals = screen(() => import('./pages/Appeals'));
+const Tutor = screen(() => import('./pages/Tutor'));
+const Alerts = screen(() => import('./pages/Alerts'));
+const AdminExport = screen(() => import('./pages/AdminExport'));
+const Feedback = screen(() => import('./pages/Feedback'));
+const Privacy = screen(() => import('./pages/Privacy'));
+const MyData = screen(() => import('./pages/MyData'));
+const Profile = screen(() => import('./pages/Profile'));
 
 const Splash = ({ children }) => <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" />{children}</div>;
 
@@ -34,6 +51,12 @@ export default function App() {
   const skipKey = user ? `stepup-skip-setup-${user.id}` : '';
   const [skipped, setSkipped] = useState(() => { try { return !!skipKey && localStorage.getItem(skipKey) === '1'; } catch { return false; } });
   const skip = () => { try { localStorage.setItem(skipKey, '1'); } catch { /* ignore */ } setSkipped(true); navigate('/'); };
+
+  useEffect(() => {
+    if (!profile) return;
+    preloadScreens();
+    try { sessionStorage.removeItem('stepup-reloaded'); } catch { /* ignore */ }
+  }, [profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (session === undefined || loading) return <Splash><p>Loading StepUp Maths…</p></Splash>;
   if (!session) return <AuthPage />;
