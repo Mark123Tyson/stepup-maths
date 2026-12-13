@@ -611,3 +611,20 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
   .side-version { display: none; }
 }
 .logout-row { margin-top: 22px; }
+
+/* Account menu on phones; sidebar Log out on large screens */
+.phone-only { display: none; }
+.user-menu { position: relative; margin-left: 0; }
+.avatar-btn { border: 2px solid var(--gold); cursor: pointer; font: inherit; font-weight: 700; padding: 0; }
+.menu-scrim { position: fixed; inset: 0; z-index: 30; }
+.menu-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 31; min-width: 230px; background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 14px 40px rgba(12, 26, 51, .22); padding: 8px; display: grid; }
+.menu-who { display: grid; padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.menu-who small { color: var(--dim); font-size: .8rem; overflow-wrap: anywhere; }
+.menu-pop a, .menu-pop button { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; color: var(--text); background: none; border: 0; font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
+.menu-pop a:hover, .menu-pop button:hover { background: var(--tint-1); text-decoration: none; }
+.menu-pop .menu-logout { color: var(--danger-text); }
+@media (max-width: 900px) {
+  .wide-only { display: none !important; }
+  .phone-only { display: block; }
+  .theme-btn { margin-left: auto; }
+}

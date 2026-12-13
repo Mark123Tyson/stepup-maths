@@ -33,6 +33,7 @@ export function pageTitle(pathname, role) {
 export default function Shell({ children, title, crumbs = [] }) {
   const { profile, identity, user, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const { pathname } = useLocation();
   const role = profile?.role || 'student';
   const name = displayName(identity, user);
@@ -55,7 +56,7 @@ export default function Shell({ children, title, crumbs = [] }) {
             ))}
           </nav>
         ))}
-        <button type="button" className="side-logout" onClick={signOut}><Icon name="logout" />Log out</button>
+        <button type="button" className="side-logout wide-only" onClick={signOut}><Icon name="logout" />Log out</button>
         <p className="side-version">StepUp Maths · pilot 0.1</p>
       </aside>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
@@ -69,10 +70,27 @@ export default function Shell({ children, title, crumbs = [] }) {
             aria-label={isDark ? 'Switch to light appearance' : 'Switch to dark appearance'} title={isDark ? 'Light mode' : 'Dark mode'}>
             <Icon name={isDark ? 'sun' : 'moon'} size={18} />
           </button>
-          <Link to="/profile" className="top-user" title="My profile">
+          {/* Large screens: name and picture link to the profile */}
+          <Link to="/profile" className="top-user wide-only" title="My profile">
             <span><b>{name}</b><small>{role === 'student' ? profile?.student_code : user?.email}</small></span>
             <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
           </Link>
+          {/* Phones: the picture opens a small account menu */}
+          <div className="user-menu phone-only">
+            <button type="button" className="avatar avatar-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="Account menu" onClick={() => setMenu(!menu)}>
+              {name.slice(0, 1).toUpperCase()}
+            </button>
+            {menu && (
+              <>
+                <div className="menu-scrim" onClick={() => setMenu(false)} />
+                <div className="menu-pop" role="menu">
+                  <div className="menu-who"><b>{name}</b><small>{role === 'student' ? profile?.student_code : user?.email}</small></div>
+                  <Link to="/profile" role="menuitem" onClick={() => setMenu(false)}><Icon name="user" size={18} />Profile &amp; Settings</Link>
+                  <button type="button" role="menuitem" className="menu-logout" onClick={signOut}><Icon name="logout" size={18} />Log out</button>
+                </div>
+              </>
+            )}
+          </div>
         </header>
 
         {role === 'student' && !setupDone(profile) && pathname !== '/setup' && (
