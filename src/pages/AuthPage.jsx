@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../supabase';
 
-export default function AuthPage() {
+export default function AuthPage({ staff = false }) {
   const [mode, setMode] = useState('signin');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [msg, setMsg] = useState(null);
@@ -49,13 +49,29 @@ export default function AuthPage() {
     <div className="auth">
       <section className="auth-art">
         <img src="/icon.svg" alt="" width="56" height="56" />
-        <h1>StepUp Maths</h1>
-        <p>Practice that finds the exact topic you are stuck on, and support before the exam, not after it.</p>
-        <ul>
-          <li>A short diagnostic to start</li>
-          <li>Your next best step, every day</li>
-          <li>A tutor that gives hints, not answers</li>
-        </ul>
+        {staff ? (
+          <>
+            <p className="eyebrow">Staff access</p>
+            <h1>StepUp Maths for lecturers</h1>
+            <p>Sign in or create your account with the email address the administrator invited. It becomes a lecturer account for your module automatically.</p>
+            <ul>
+              <li>See which students need support, and why</li>
+              <li>Find the topics the class is missing</li>
+              <li>Manage the question bank for your module</li>
+            </ul>
+            <p className="small" style={{ marginTop: 18 }}>Not invited yet? Ask the StepUp Maths administrator. Students should use the <a href="/">student sign-in</a>.</p>
+          </>
+        ) : (
+          <>
+            <h1>StepUp Maths</h1>
+            <p>Practice that finds the exact topic you are stuck on, and support before the exam, not after it.</p>
+            <ul>
+              <li>A short diagnostic to start</li>
+              <li>Your next best step, every day</li>
+              <li>A tutor that gives hints, not answers</li>
+            </ul>
+          </>
+        )}
       </section>
       <section className="auth-card">
         <div className="auth-tabs" role="tablist">

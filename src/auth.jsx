@@ -18,8 +18,14 @@ export function AuthProvider({ children }) {
       supabase.from('profiles').select('*, modules!profiles_module_id_fkey(code, name)').eq('id', user.id).maybeSingle(),
       supabase.from('identities').select('*').eq('user_id', user.id).maybeSingle(),
     ]);
-    setError(pr.error?.message || (!pr.data ? 'Your profile was not found.' : null));
-    setProfile(pr.data);
+    let prof = pr.data;
+    // A student account whose email is on the admin's staff invite list becomes a lecturer
+    if (prof?.role === 'student') {
+      const { data: upgraded } = await supabase.rpc('claim_staff_invite');
+      if (upgraded) prof = (await supabase.from('profiles').select('*, modules!profiles_module_id_fkey(code, name)').eq('id', user.id).maybeSingle()).data;
+    }
+    setError(pr.error?.message || (!prof ? 'Your profile was not found.' : null));
+    setProfile(prof);
     setIdentity(ir.data);
     setLoaded(true);
   }, []);

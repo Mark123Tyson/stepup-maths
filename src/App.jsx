@@ -37,7 +37,7 @@ export default function App() {
   const skip = () => { try { localStorage.setItem(skipKey, '1'); } catch { /* ignore */ } setSkipped(true); navigate('/'); };
 
   if (session === undefined || loading) return <Splash><p>Loading StepUp Maths…</p></Splash>;
-  if (!session) return <AuthPage />;
+  if (!session) return <AuthPage staff={pathname === '/staff'} />;
   if (!profile) return <Splash><p>Sorry, your account could not be loaded{error ? `: ${error}` : '.'}</p><button className="btn btn-ghost" onClick={signOut}>Sign out</button></Splash>;
 
   const page = (el) => <Suspense fallback={<Splash><p>Loading…</p></Splash>}>{el}</Suspense>;
@@ -61,6 +61,7 @@ export default function App() {
         <Route path="/heatmap" element={<Heatmap />} />
         <Route path="/alerts" element={<Alerts />} />
         <Route path="/appeals" element={<Appeals />} />
+        <Route path="/questions" element={<AdminQuestions />} />
         {common}
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

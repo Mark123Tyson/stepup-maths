@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import Shell from '../layout/Shell';
 import { supabase } from '../supabase';
+import { useAuth } from '../auth';
 
 const blank = (concept_id) => ({ id: null, concept_id, prompt: '', choices: ['', '', '', ''], answer: '', difficulty: 1, explanation: '' });
 
 export default function AdminQuestions() {
+  const { profile } = useAuth();
   const [concepts, setConcepts] = useState([]);
   const [concept, setConcept] = useState('');
   const [list, setList] = useState(null);
@@ -12,7 +14,15 @@ export default function AdminQuestions() {
   const [msg, setMsg] = useState(null);
 
   useEffect(() => {
-    supabase.from('concepts').select('id, name, sort, modules(code)').order('sort').then(({ data }) => {
+    // Lecturers see only the topics of the modules they teach; the admin sees all
+    (async () => {
+      let q = supabase.from('concepts').select('id, name, sort, module_id, modules(code)').order('sort');
+      if (profile?.role === 'lecturer') {
+        const { data: lm } = await supabase.from('lecturer_modules').select('module_id').eq('lecturer_id', profile.id);
+        q = q.in('module_id', (lm || []).map((x) => x.module_id));
+      }
+      return q;
+    })().then(({ data }) => {
       setConcepts(data || []); if (data?.length) setConcept(data[0].id);
     });
   }, []);

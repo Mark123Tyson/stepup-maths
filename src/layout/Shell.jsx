@@ -12,6 +12,7 @@ const NAV = {
   ],
   lecturer: [
     ['TEACHING', [['/', 'Class Overview', 'users'], ['/heatmap', 'Concept Heatmap', 'layers'], ['/alerts', 'Support Alerts', 'alert'], ['/appeals', 'Appeals', 'flag']]],
+    ['CONTENT', [['/questions', 'Question Bank', 'book']]],
     ['ACCOUNT', [['/profile', 'My Profile', 'user'], ['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
   ],
   admin: [

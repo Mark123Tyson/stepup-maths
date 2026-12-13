@@ -459,3 +459,12 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 .setup-banner b { color: var(--gold-light); }
 .skip-hint { margin: -4px 0 12px; }
 @media (max-width: 900px) { .setup-banner { margin: 12px 16px 0; } }
+
+/* Staff invites */
+.invite-form { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 10px; margin-top: 12px; }
+.staff-link { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px dashed var(--line-2); }
+.staff-link code { color: var(--gold-light); font-size: .9rem; overflow-wrap: anywhere; }
+.invite-list { margin-top: 14px; }
+.invite-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.auth-art .eyebrow { margin-top: 18px; }
+@media (max-width: 700px) { .invite-form { grid-template-columns: 1fr; } }
