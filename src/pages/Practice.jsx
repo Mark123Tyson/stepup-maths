@@ -128,7 +128,7 @@ function Session({ concept }) {
         <p className="big">{pct(p)}</p>
         <div className="bar"><span style={{ width: pct(p) }} /></div>
         <span className={`status s-${st.cls}`}>{st.label}</span>
-        <p className="small" style={{ marginTop: 12 }}>This session: {score.right} of {score.total} correct. Mastery goes up with right answers, more for questions you are unlikely to guess, and down a little with wrong ones.</p>
+        <p className="small" style={{ marginTop: 12 }}>{score.total > 0 && <>This session: {score.right} of {score.total} correct.<br /></>}Mastery goes up with right answers, more for questions you are unlikely to guess, and down a little with wrong ones.</p>
       </aside>
     </div>
   );
