@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Shell from '../layout/Shell';
+import DeleteMyData from '../components/DeleteMyData';
+import { useAuth, setupDone } from '../auth';
 
 const BODY = (
   <>
@@ -24,9 +26,9 @@ const BODY = (
       <p>Your tutor messages are sent to Google's Gemini service to produce a reply. They are not stored by StepUp Maths. Do not type personal information into the tutor.</p>
       <h3>Your choices</h3>
       <ul className="reasons">
-        <li><b>Stop tracking:</b> in Settings. You can still practise, but you are left out of weekly checks.</li>
-        <li><b>See or save your data:</b> in Settings, as a readable report you can save as a PDF.</li>
-        <li><b>Delete your learning data:</b> in Settings. This erases your answers, scores, checks and tutor counts. It cannot be undone.</li>
+        <li><b>Stop tracking:</b> in Profile &amp; Settings. You can still practise, but you are left out of weekly checks.</li>
+        <li><b>See or save your data:</b> on your profile, as a readable report you can download as a PDF.</li>
+        <li><b>Delete your learning data:</b> at the bottom of this page. This erases your answers, scores, checks and tutor counts. It cannot be undone.</li>
       </ul>
       <h3>Questions</h3>
       <p>Ask your lecturer, or the pilot coordinator through your lecturer.</p>
@@ -36,5 +38,15 @@ const BODY = (
 
 export default function Privacy({ standalone = false }) {
   if (standalone) return <div className="onboard"><div className="onboard-card privacy-standalone"><h1>Privacy</h1>{BODY}<Link to="/" className="btn btn-primary">Back</Link></div></div>;
-  return <Shell>{BODY}</Shell>;
+  return <PrivacyPage />;
+}
+
+function PrivacyPage() {
+  const { profile } = useAuth();
+  return (
+    <Shell>
+      {BODY}
+      {profile?.role === 'student' && setupDone(profile) && <DeleteMyData />}
+    </Shell>
+  );
 }
