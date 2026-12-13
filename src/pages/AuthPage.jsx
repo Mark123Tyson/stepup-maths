@@ -14,7 +14,7 @@ export default function AuthPage() {
     const { email, password, name } = form;
     const { error, data } = mode === 'signin'
       ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
+      : await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: window.location.origin } });
     setBusy(false);
     if (error) setMsg({ err: true, text: error.message });
     else if (mode === 'signup' && !data.session) setMsg({ text: 'Check your email to confirm your account, then sign in.' });
