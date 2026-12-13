@@ -579,3 +579,9 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 @media (max-width: 640px) { .theme-picker { grid-template-columns: 1fr 1fr; } }
 /* Gold buttons always use navy text for contrast */
 .btn-light, .btn-light:hover, .tutor-fab, .tutor-fab:hover { color: #0c1a33; }
+.people-head { align-items: center; }
+.people-head input { width: auto; min-width: 240px; padding: 7px 10px; }
+.person-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; width: 100%; }
+.person-edit label { display: grid; gap: 6px; font-size: .85rem; color: var(--muted); font-weight: 500; }
+.text-ok { color: var(--green); } .text-err { color: var(--danger-text); }
+@media (max-width: 700px) { .person-edit { grid-template-columns: 1fr; } .people-head input { min-width: 0; width: 100%; } }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Shell from '../layout/Shell';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
+import Icon from '../Icon';
 
 export default function AdminUsers() {
   const { user } = useAuth();
@@ -14,10 +15,13 @@ export default function AdminUsers() {
   const [bulk, setBulk] = useState('');
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
+  const [who, setWho] = useState('');
+  const [edit, setEdit] = useState(null);
+  const [editMsg, setEditMsg] = useState(null);
 
   const load = async () => {
     const [{ data: p }, { data: m }, { data: inv }] = await Promise.all([
-      supabase.from('profiles').select('id, role, student_code, identities(full_name), lecturer_modules(module_id)').order('created_at'),
+      supabase.from('profiles').select('id, role, student_code, module_id, identities(full_name), lecturer_modules(module_id)').order('created_at'),
       supabase.from('modules').select('id, code, name').order('code'),
       supabase.from('staff_invites').select('id, email, module_id, accepted_at, created_at, modules(code)').order('created_at', { ascending: false }),
     ]);
@@ -54,6 +58,18 @@ export default function AdminUsers() {
     if (on) await supabase.from('lecturer_modules').insert({ lecturer_id: id, module_id: moduleId });
     else await supabase.from('lecturer_modules').delete().match({ lecturer_id: id, module_id: moduleId });
     load();
+  };
+
+  // Admin corrects a person's name and, for students, their module
+  const saveEdit = async (e) => {
+    e.preventDefault();
+    const name = edit.name.trim();
+    const { error: e1 } = await supabase.from('identities').update({ full_name: name }).eq('user_id', edit.id);
+    const { error: e2 } = edit.role === 'student'
+      ? await supabase.from('profiles').update({ module_id: edit.module_id || null }).eq('id', edit.id) : { error: null };
+    const err = e1 || e2;
+    setEditMsg(err ? { id: edit.id, err: true, text: err.message } : { id: edit.id, text: `Saved changes for ${name}.` });
+    if (!err) { setEdit(null); load(); }
   };
 
   const label = { student: 'Student', lecturer: 'Lecturer', admin: 'Main admin' };
@@ -110,26 +126,57 @@ export default function AdminUsers() {
         )}
       </section>
 
-      <div className="section-head"><h3>Everyone</h3></div>
-      <p className="muted sub">Change a lecturer back to a student here to remove their access, or tick the modules a lecturer teaches.</p>
+      <div className="section-head people-head">
+        <h3>Everyone</h3>
+        <input type="search" placeholder="Search by name or Student ID" value={who} onChange={(e) => setWho(e.target.value)} aria-label="Search people" />
+      </div>
+      <p className="muted sub">Use <b>Edit</b> to correct a name or a student's module. Change a lecturer back to a student to remove their access, or tick the modules a lecturer teaches.</p>
       <div className="list-card">
-        <div className="list-row list-head"><span className="grow">Person</span><span className="col">Role</span><span className="col">Teaches</span></div>
-        {rows === null ? <p className="muted pad">Loading…</p> : rows.map((r) => (
-          <article key={r.id} className="list-row">
-            <div className="grow"><b>{r.identities?.full_name || 'Name not set'}</b><p className="small">{r.role === 'student' ? r.student_code : label[r.role]}</p></div>
-            <span className="col">
-              {r.role === 'admin' ? <span className="status s-warn">Main admin</span> : (
-                <select value={r.role} onChange={(e) => setRole(r.id, e.target.value)} aria-label="Role">
-                  <option value="student">Student</option><option value="lecturer">Lecturer</option>
-                </select>
-              )}
-            </span>
-            <span className="col">
-              {r.role === 'lecturer' ? modules.map((m) => {
-                const on = r.lecturer_modules.some((x) => x.module_id === m.id);
-                return <label key={m.id} className="small check"><input type="checkbox" checked={on} onChange={() => toggleTeach(r.id, m.id, !on)} /> {m.code}</label>;
-              }) : '—'}
-            </span>
+        <div className="list-row list-head"><span className="grow">Person</span><span className="col">Role</span><span className="col">Teaches</span><span className="col narrow" /></div>
+        {rows === null ? <p className="muted pad">Loading…</p> : rows
+          .filter((r) => !who || `${r.identities?.full_name || ''} ${r.student_code || ''}`.toLowerCase().includes(who.trim().toLowerCase()))
+          .slice(0, 300).map((r) => (
+          <article key={r.id} className="list-row person-row">
+            {edit?.id === r.id ? (
+              <form className="person-edit" onSubmit={saveEdit}>
+                <label>Full name<input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required maxLength={80} autoFocus /></label>
+                {r.role === 'student' && (
+                  <label>Module
+                    <select value={edit.module_id || ''} onChange={(e) => setEdit({ ...edit, module_id: e.target.value })}>
+                      <option value="">Not chosen yet</option>
+                      {modules.map((m) => <option key={m.id} value={m.id}>{m.code} · {m.name}</option>)}
+                    </select>
+                  </label>
+                )}
+                <div className="row"><button className="btn btn-primary sm">Save</button><button type="button" className="btn btn-ghost sm" onClick={() => setEdit(null)}>Cancel</button></div>
+              </form>
+            ) : (
+              <>
+                <div className="grow">
+                  <b>{r.identities?.full_name || 'Name not set'}</b>
+                  <p className="small">{r.role === 'student' ? `${r.student_code}${r.module_id ? ` · ${modules.find((m) => m.id === r.module_id)?.code || ''}` : ''}` : label[r.role]}</p>
+                  {editMsg?.id === r.id && <p className={`small ${editMsg.err ? 'text-err' : 'text-ok'}`}>{editMsg.text}</p>}
+                </div>
+                <span className="col">
+                  {r.role === 'admin' ? <span className="status s-warn">Main admin</span> : (
+                    <select value={r.role} onChange={(e) => setRole(r.id, e.target.value)} aria-label="Role">
+                      <option value="student">Student</option><option value="lecturer">Lecturer</option>
+                    </select>
+                  )}
+                </span>
+                <span className="col">
+                  {r.role === 'lecturer' ? modules.map((m) => {
+                    const on = r.lecturer_modules.some((x) => x.module_id === m.id);
+                    return <label key={m.id} className="small check"><input type="checkbox" checked={on} onChange={() => toggleTeach(r.id, m.id, !on)} /> {m.code}</label>;
+                  }) : '—'}
+                </span>
+                <span className="col narrow">
+                  <button type="button" className="icon-btn" onClick={() => { setEditMsg(null); setEdit({ id: r.id, role: r.role, name: r.identities?.full_name || '', module_id: r.module_id }); }}>
+                    <Icon name="pencil" size={14} />Edit
+                  </button>
+                </span>
+              </>
+            )}
           </article>
         ))}
       </div>
