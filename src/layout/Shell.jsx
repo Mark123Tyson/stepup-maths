@@ -7,20 +7,20 @@ import { useTheme } from '../theme';
 // Sidebar groups per role
 const NAV = {
   student: [
-    ['LEARNING', [['/', 'Home', 'home'], ['/concepts', 'My Concepts', 'book'], ['/practice', 'Practice', 'target'], ['/progress', 'My Progress', 'progress']]],
-    ['SUPPORT', [['/tutor', 'AI Tutor', 'chat'], ['/feedback', 'Give Feedback', 'star']]],
-    ['ACCOUNT', [['/profile', 'Profile & Settings', 'user'], ['/privacy', 'Privacy', 'shield']]],
+    ['Study', [['/', 'Home', 'home'], ['/concepts', 'My Concepts', 'book'], ['/practice', 'Practice', 'target'], ['/progress', 'My Progress', 'progress']]],
+    ['Help', [['/tutor', 'AI Tutor', 'chat'], ['/feedback', 'Give Feedback', 'star']]],
+    ['You', [['/profile', 'Profile & Settings', 'user'], ['/privacy', 'Privacy', 'shield']]],
   ],
   lecturer: [
-    ['TEACHING', [['/', 'Class Overview', 'users'], ['/heatmap', 'Concept Heatmap', 'layers'], ['/alerts', 'Support Alerts', 'alert'], ['/appeals', 'Appeals', 'flag']]],
-    ['CONTENT', [['/questions', 'Question Bank', 'book']]],
-    ['ACCOUNT', [['/profile', 'Profile & Settings', 'user'], ['/privacy', 'Privacy', 'shield']]],
+    ['Teach', [['/', 'Class Overview', 'users'], ['/heatmap', 'Concept Heatmap', 'layers'], ['/alerts', 'Support Alerts', 'alert'], ['/appeals', 'Appeals', 'flag']]],
+    ['Content', [['/questions', 'Question Bank', 'book']]],
+    ['You', [['/profile', 'Profile & Settings', 'user'], ['/privacy', 'Privacy', 'shield']]],
   ],
   admin: [
-    ['CONTENT', [['/', 'Concepts', 'layers'], ['/questions', 'Question Bank', 'book']]],
-    ['PEOPLE', [['/users', 'Users & Roles', 'users']]],
-    ['PILOT', [['/export', 'Data Export', 'download'], ['/feedback', 'Student Feedback', 'star']]],
-    ['ACCOUNT', [['/profile', 'Profile & Settings', 'user'], ['/privacy', 'Privacy', 'shield']]],
+    ['Content', [['/', 'Concepts', 'layers'], ['/questions', 'Question Bank', 'book']]],
+    ['People', [['/users', 'Users & Roles', 'users']]],
+    ['Pilot', [['/export', 'Data Export', 'download'], ['/feedback', 'Student Feedback', 'star']]],
+    ['You', [['/profile', 'Profile & Settings', 'user'], ['/privacy', 'Privacy', 'shield']]],
   ],
 };
 const ROLE_LABEL = { student: 'Student', lecturer: 'Lecturer', admin: 'Admin' };

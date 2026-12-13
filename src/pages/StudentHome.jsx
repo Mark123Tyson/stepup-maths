@@ -8,12 +8,22 @@ import { useConcepts, conceptStatus, MASTERED, useDiagnosticDone, nextConcept, d
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
+// Progress ring: the share of topics mastered
+function Ring({ value }) {
+  const r = 46, c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 120 120" className="ring" aria-hidden="true">
+      <circle cx="60" cy="60" r={r} className="ring-track" />
+      <circle cx="60" cy="60" r={r} className="ring-fill" strokeDasharray={c} strokeDashoffset={c * (1 - value)} />
+    </svg>
+  );
+}
+
 export default function StudentHome() {
   const { profile, identity, user } = useAuth();
   const { concepts, loading } = useConcepts(profile);
   const first = displayName(identity, user).split(' ')[0];
   const mastered = concepts.filter((c) => c.p !== null && c.p >= MASTERED).length;
-  const pct = concepts.length ? Math.round((mastered / concepts.length) * 100) : 0;
   const diagDone = useDiagnosticDone(profile?.id);
   // Next best step: the diagnostic first, then the first unmastered topic whose prerequisites are secure
   const next = nextConcept(concepts);
@@ -43,13 +53,13 @@ export default function StudentHome() {
                 <Link to={!diagDone ? '/practice?mode=diagnostic' : next ? `/practice?concept=${next.id}` : '/practice'} className="btn btn-primary">{!diagDone ? 'Start' : 'Practise'}</Link>
               </div>
             </div>
-            <div className="hero-stat">
-              <p className="muted">Concepts mastered <Link to="/progress">Progress</Link></p>
-              <p className="big">{mastered} <small>of {concepts.length}</small></p>
-              <div className="bar"><span style={{ width: `${pct}%` }} /></div>
-              <p className="muted"><b>{pct}%</b> of the module</p>
-              <p className="small">A concept counts as mastered once the app is 95% sure you know it.</p>
-            </div>
+            <Link to="/progress" className="hero-ring" aria-label={`${mastered} of ${concepts.length} topics mastered. See your progress`}>
+              <span className="ring-wrap">
+                <Ring value={concepts.length ? mastered / concepts.length : 0} />
+                <span className="ring-label"><span><b>{mastered}</b> of {concepts.length}</span><small>topics mastered</small></span>
+              </span>
+              <span className="ring-link">See progress →</span>
+            </Link>
           </section>
 
           <div className="section-head">
@@ -75,21 +85,23 @@ export default function StudentHome() {
         <aside className="home-side">
           {profile && !profile.opted_out && <WeeklyCheck userId={profile.id} />}
           <section className="card">
-            <div className="section-head"><h3>Due soon</h3></div>
-            <ul className="due">
-              <li>
-                <span><b>Diagnostic quiz</b><small>{profile?.modules?.code} · about 10 minutes</small></span>
-                {diagDone ? <span className="pill-days done">Done</span> : <Link to="/practice?mode=diagnostic" className="pill-days">Not started</Link>}
+            <div className="section-head"><h3>This week</h3></div>
+            <ul className="week">
+              <li className={diagDone ? 'done' : ''}>
+                <span className="tick" aria-hidden="true">{diagDone ? '✓' : ''}</span>
+                <span className="grow"><b>Diagnostic quiz</b><small>{diagDone ? 'Done. Thank you!' : 'About 10 minutes'}</small></span>
+                {!diagDone && <Link to="/practice?mode=diagnostic" className="small">Start →</Link>}
               </li>
               {dueForReview(concepts).map((c) => (
                 <li key={c.id}>
-                  <span><b>Quick review: {c.name}</b><small>Mastered, but not practised for 2 weeks</small></span>
-                  <Link to={`/practice?concept=${c.id}`} className="pill-days">Review</Link>
+                  <span className="tick" aria-hidden="true" />
+                  <span className="grow"><b>Quick review: {c.name}</b><small>Mastered, but not practised for 2 weeks</small></span>
+                  <Link to={`/practice?concept=${c.id}`} className="small">Review →</Link>
                 </li>
               ))}
               <li>
-                <span><b>Weekly check</b><small>Runs by itself every Monday morning</small></span>
-                <span className="pill-days later">Mondays</span>
+                <span className="tick soft" aria-hidden="true" />
+                <span className="grow"><b>Weekly check</b><small>Runs by itself on Monday morning</small></span>
               </li>
             </ul>
           </section>
