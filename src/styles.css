@@ -353,3 +353,6 @@ a.pill-days:hover { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .typing span { animation: none; opacity: .7; } }
 button.pill { background: none; font: inherit; font-size: .88rem; }
 button.pill:hover { border-color: var(--gold); color: var(--gold-light); }
+.round-end { max-width: 760px; }
+.round-end .row { margin-top: 6px; }
+.practice-grid + * { margin-top: 0; }
