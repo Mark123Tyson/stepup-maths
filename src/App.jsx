@@ -22,6 +22,7 @@ import AdminExport from './pages/AdminExport';
 import Feedback from './pages/Feedback';
 import Privacy from './pages/Privacy';
 import MyData from './pages/MyData';
+import Profile from './pages/Profile';
 import { useLocation } from 'react-router-dom';
 
 export default function App() {
@@ -34,7 +35,7 @@ export default function App() {
     return pathname === '/privacy' ? <Privacy standalone /> : <Onboarding />;
   }
 
-  const common = [<Route key="s" path="/settings" element={<Settings />} />, <Route key="p" path="/privacy" element={<Privacy />} />];
+  const common = [<Route key="pr" path="/profile" element={<Profile />} />, <Route key="s" path="/settings" element={<Settings />} />, <Route key="p" path="/privacy" element={<Privacy />} />];
   if (profile.role === 'lecturer') {
     return (
       <Routes>

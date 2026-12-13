@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Shell from '../layout/Shell';
 import { supabase } from '../supabase';
-import { useAuth, displayName } from '../auth';
+import { useAuth } from '../auth';
 
 export default function Settings() {
-  const { profile, identity, user, refresh } = useAuth();
+  const { profile, user, refresh } = useAuth();
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState('');
   const [note, setNote] = useState(null);
@@ -24,17 +24,7 @@ export default function Settings() {
   };
   return (
     <Shell>
-      <section className="card">
-        <h3>My profile</h3>
-        <dl className="facts">
-          <div><dt>Name</dt><dd>{displayName(identity, user)}</dd></div>
-          <div><dt>Email</dt><dd>{user?.email}</dd></div>
-          <div><dt>Student ID</dt><dd>{profile?.student_code}</dd></div>
-          <div><dt>Role</dt><dd style={{ textTransform: 'capitalize' }}>{profile?.role}</dd></div>
-          <div><dt>Module</dt><dd>{profile?.modules ? `${profile.modules.code} · ${profile.modules.name}` : 'Not chosen'}</dd></div>
-          <div><dt>Consent given</dt><dd>{profile?.consent_at ? new Date(profile.consent_at).toLocaleString('en-GB') : 'Not yet'}</dd></div>
-        </dl>
-      </section>
+      <p className="lead">Your name, email and Student ID are on your <Link to="/profile">profile</Link>.</p>
       {profile?.role === 'student' && (
         <section className="card">
           <h3>Tracking and privacy</h3>
@@ -50,7 +40,7 @@ export default function Settings() {
         <section className="card">
           <h3>Your data</h3>
           <p className="muted">See exactly what StepUp Maths holds about you, or erase it. Read the <Link to="/privacy">privacy notice</Link> for details.</p>
-          <Link to="/my-data" className="btn btn-ghost">View or save my data (PDF)</Link>
+          <Link to="/my-data" className="btn btn-ghost">View my data and download it as a PDF</Link>
           <div className="danger-zone">
             <p><b>Delete my learning data.</b> This erases all your answers, mastery scores, weekly checks, appeals and tutor counts. Your account stays so you can sign in. This cannot be undone.</p>
             <label className="form">Type DELETE to confirm<input value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>

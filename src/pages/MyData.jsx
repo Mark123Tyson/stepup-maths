@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
-import { download } from '../csv';
 
 const date = (iso, time = false) => iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}) }) : '—';
 const pct = (p) => (p == null ? '—' : `${Math.round(p * 100)}%`);
@@ -12,6 +11,8 @@ const pct = (p) => (p == null ? '—' : `${Math.round(p * 100)}%`);
 export default function MyData() {
   const { user, profile, identity } = useAuth();
   const [d, setD] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const paper = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -37,21 +38,35 @@ export default function MyData() {
   const tutorMsgs = d.tutor.reduce((a, t) => a + t.messages, 0);
   const tutorPush = d.tutor.reduce((a, t) => a + t.refusals, 0);
   const appealFor = Object.fromEntries(d.appeals.map((a) => [a.risk_id, a]));
-  const rawCopy = () => download(`my-stepup-data-${profile.student_code}.json`, JSON.stringify({ student_id: profile.student_code, ...d }, null, 2), 'application/json');
+  // Build a real PDF file from the report and download it (the PDF library loads only when needed)
+  const savePdf = async () => {
+    setSaving(true);
+    try {
+      const html2pdf = (await import('html2pdf.js')).default;
+      await html2pdf().set({
+        margin: [10, 10, 12, 10],
+        filename: `My-StepUp-Maths-data-${profile.student_code}.pdf`,
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.report-bar-row', '.report-stats', '.report-facts', 'h2'] },
+      }).from(paper.current).save();
+    } finally { setSaving(false); }
+  };
 
   return (
     <div className="report-wrap">
       <div className="report-bar no-print">
-        <Link to="/settings" className="btn btn-ghost sm">← Back to Settings</Link>
+        <Link to="/profile" className="btn btn-ghost sm">← Back to my profile</Link>
         <div className="row">
-          <button className="btn btn-primary sm" onClick={() => window.print()}>Save as PDF</button>
+          <button className="btn btn-primary sm" onClick={savePdf} disabled={saving}>{saving ? 'Making your PDF…' : 'Download PDF'}</button>
         </div>
       </div>
-      <p className="report-tip no-print">To save as PDF: press <b>Save as PDF</b>, then choose <b>Save as PDF</b> as the printer. On a phone, use your browser's <b>Share</b> or <b>Print</b> option.</p>
+      <p className="report-tip no-print">Press <b>Download PDF</b> to save this report as a PDF file you can open, print or share.</p>
 
-      <article className="report">
+      <article className="report" ref={paper}>
         <header className="report-head">
-          <img src="/icon.svg" alt="" width="44" height="44" />
+          <img src="/icon-128.png" alt="" width="44" height="44" />
           <div>
             <h1>My StepUp Maths data</h1>
             <p>Prepared {date(new Date().toISOString(), true)}</p>
@@ -147,7 +162,6 @@ export default function MyData() {
           This report lists the data StepUp Maths holds about me, under Uganda's Data Protection and Privacy Act, 2019. Only I, my lecturer for this module and the administrator can see it.
         </footer>
       </article>
-      <p className="report-raw no-print">Need the raw data for another app? <button type="button" className="linkish" onClick={rawCopy}>Download a machine-readable copy</button>.</p>
     </div>
   );
 }

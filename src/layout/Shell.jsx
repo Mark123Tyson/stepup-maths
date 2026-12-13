@@ -8,17 +8,17 @@ const NAV = {
   student: [
     ['LEARNING', [['/', 'Home', 'home'], ['/concepts', 'My Concepts', 'book'], ['/practice', 'Practice', 'target'], ['/progress', 'My Progress', 'progress']]],
     ['SUPPORT', [['/tutor', 'AI Tutor', 'chat'], ['/feedback', 'Give Feedback', 'star']]],
-    ['ACCOUNT', [['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
+    ['ACCOUNT', [['/profile', 'My Profile', 'user'], ['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
   ],
   lecturer: [
     ['TEACHING', [['/', 'Class Overview', 'users'], ['/heatmap', 'Concept Heatmap', 'layers'], ['/alerts', 'Support Alerts', 'alert'], ['/appeals', 'Appeals', 'flag']]],
-    ['ACCOUNT', [['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
+    ['ACCOUNT', [['/profile', 'My Profile', 'user'], ['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
   ],
   admin: [
     ['CONTENT', [['/', 'Concepts', 'layers'], ['/questions', 'Question Bank', 'book']]],
     ['PEOPLE', [['/users', 'Users & Roles', 'users']]],
     ['PILOT', [['/export', 'Data Export', 'download'], ['/feedback', 'Student Feedback', 'star']]],
-    ['ACCOUNT', [['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
+    ['ACCOUNT', [['/profile', 'My Profile', 'user'], ['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
   ],
 };
 const ROLE_LABEL = { student: 'Student', lecturer: 'Lecturer', admin: 'Admin' };
@@ -61,10 +61,10 @@ export default function Shell({ children, title, crumbs = [] }) {
           <button type="button" className="burger" aria-label="Menu" onClick={() => setOpen(true)}><span /><span /><span /></button>
           <h1 className="top-title">{heading}</h1>
           <span className="role-chip">{ROLE_LABEL[role]}</span>
-          <div className="top-user">
+          <Link to="/profile" className="top-user" title="My profile">
             <span><b>{name}</b><small>{profile?.student_code || user?.email}</small></span>
             <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
-          </div>
+          </Link>
         </header>
 
         <div className="content">
