@@ -7,17 +7,18 @@ import Icon from '../Icon';
 const NAV = {
   student: [
     ['LEARNING', [['/', 'Home', 'home'], ['/concepts', 'My Concepts', 'book'], ['/practice', 'Practice', 'target'], ['/progress', 'My Progress', 'progress']]],
-    ['SUPPORT', [['/tutor', 'AI Tutor', 'chat']]],
-    ['ACCOUNT', [['/settings', 'Settings', 'settings']]],
+    ['SUPPORT', [['/tutor', 'AI Tutor', 'chat'], ['/feedback', 'Give Feedback', 'star']]],
+    ['ACCOUNT', [['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
   ],
   lecturer: [
     ['TEACHING', [['/', 'Class Overview', 'users'], ['/heatmap', 'Concept Heatmap', 'layers'], ['/alerts', 'Support Alerts', 'alert'], ['/appeals', 'Appeals', 'flag']]],
-    ['ACCOUNT', [['/settings', 'Settings', 'settings']]],
+    ['ACCOUNT', [['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
   ],
   admin: [
     ['CONTENT', [['/', 'Concepts', 'layers'], ['/questions', 'Question Bank', 'book']]],
     ['PEOPLE', [['/users', 'Users & Roles', 'users']]],
-    ['ACCOUNT', [['/settings', 'Settings', 'settings']]],
+    ['PILOT', [['/export', 'Data Export', 'download'], ['/feedback', 'Student Feedback', 'star']]],
+    ['ACCOUNT', [['/settings', 'Settings', 'settings'], ['/privacy', 'Privacy', 'shield']]],
   ],
 };
 const ROLE_LABEL = { student: 'Student', lecturer: 'Lecturer', admin: 'Admin' };

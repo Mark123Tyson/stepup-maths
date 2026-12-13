@@ -15,6 +15,9 @@ const P = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 3v4M21 5h-4',
   flag: 'M4 22V4M4 4h12l-2 4 2 4H4',
+  download: 'M12 3v12M7 10l5 5 5-5M4 21h16',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  shield: 'M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z',
 };
 
 export default function Icon({ name, size = 20 }) {

@@ -57,7 +57,7 @@ export default function Onboarding() {
               <li>how often you use the AI tutor (not what you say to it)</li>
             </ul>
             <p>Your learning data is stored under a Student ID, not your name. Only you, your lecturer for this module and the system administrator can see it. Nothing is shared with other students.</p>
-            <p>If the app suggests you need extra practice, that is a suggestion, not a mark. You can appeal it, and you can stop tracking at any time in Settings. This follows Uganda's Data Protection and Privacy Act, 2019.</p>
+            <p>If the app suggests you need extra practice, that is a suggestion, not a mark. You can appeal it, and you can stop tracking at any time in Settings. This follows Uganda's Data Protection and Privacy Act, 2019. <a href="/privacy">Read the full privacy notice</a>.</p>
             <div className="row">
               <button type="button" className="btn btn-primary" disabled={busy} onClick={agree}>I agree, continue</button>
               <button type="button" className="btn btn-ghost" onClick={signOut}>Not now, sign out</button>

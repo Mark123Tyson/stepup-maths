@@ -18,15 +18,22 @@ import Heatmap from './pages/Heatmap';
 import Appeals from './pages/Appeals';
 import Tutor from './pages/Tutor';
 import Alerts from './pages/Alerts';
+import AdminExport from './pages/AdminExport';
+import Feedback from './pages/Feedback';
+import Privacy from './pages/Privacy';
+import { useLocation } from 'react-router-dom';
 
 export default function App() {
   const { session, profile, loading, error, signOut } = useAuth();
+  const { pathname } = useLocation();
   if (session === undefined || loading) return <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" /><p>Loading StepUp Maths…</p></div>;
   if (!session) return <AuthPage />;
   if (!profile) return <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" /><p>Sorry, your account could not be loaded{error ? `: ${error}` : '.'}</p><button className="btn btn-ghost" onClick={signOut}>Sign out</button></div>;
-  if (profile.role === 'student' && (!profile.consent_at || !profile.module_id)) return <Onboarding />;
+  if (profile.role === 'student' && (!profile.consent_at || !profile.module_id)) {
+    return pathname === '/privacy' ? <Privacy standalone /> : <Onboarding />;
+  }
 
-  const common = <Route path="/settings" element={<Settings />} />;
+  const common = [<Route key="s" path="/settings" element={<Settings />} />, <Route key="p" path="/privacy" element={<Privacy />} />];
   if (profile.role === 'lecturer') {
     return (
       <Routes>
@@ -46,6 +53,8 @@ export default function App() {
         <Route path="/" element={<AdminConcepts />} />
         <Route path="/questions" element={<AdminQuestions />} />
         <Route path="/users" element={<AdminUsers />} />
+        <Route path="/export" element={<AdminExport />} />
+        <Route path="/feedback" element={<Feedback />} />
         {common}
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
@@ -58,6 +67,7 @@ export default function App() {
       <Route path="/practice" element={<Practice />} />
       <Route path="/progress" element={<ProgressPage />} />
       <Route path="/tutor" element={<Tutor />} />
+      <Route path="/feedback" element={<Feedback />} />
       {common}
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
