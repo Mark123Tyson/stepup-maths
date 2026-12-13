@@ -37,8 +37,8 @@ export default function Shell({ children, title, crumbs = [] }) {
   const role = profile?.role || 'student';
   const name = displayName(identity, user);
   const heading = title || pageTitle(pathname, role);
-  const [theme, setTheme, shown] = useTheme();
-  const isDark = shown === 'dark';
+  const [theme, setTheme] = useTheme();
+  const isDark = theme === 'dark';
 
   return (
     <div className="shell">
@@ -66,7 +66,7 @@ export default function Shell({ children, title, crumbs = [] }) {
           <h1 className="top-title">{heading}</h1>
           <span className="role-chip">{ROLE_LABEL[role]}</span>
           <button type="button" className="theme-btn" onClick={() => setTheme(isDark ? 'light' : 'dark')}
-            aria-label={isDark ? 'Switch to light appearance' : 'Switch to dark appearance'} title={`Appearance: ${theme}. More choices in Profile & Settings`}>
+            aria-label={isDark ? 'Switch to light appearance' : 'Switch to dark appearance'} title={isDark ? 'Light mode' : 'Dark mode'}>
             <Icon name={isDark ? 'sun' : 'moon'} size={18} />
           </button>
           <Link to="/profile" className="top-user" title="My profile">
