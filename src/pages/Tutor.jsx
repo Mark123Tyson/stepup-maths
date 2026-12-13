@@ -9,7 +9,7 @@ import { useConcepts } from '../data';
 const ERRORS = {
   not_configured: 'The tutor is being set up and will be available soon.',
   daily_limit: 'You have reached today\'s limit of 40 tutor messages. It resets within 24 hours; keep practising in the meantime.',
-  busy: 'The tutor took too long to answer. Please try again; shorter questions get faster replies.',
+  busy: 'The tutor is very busy right now. Please send your message again in a moment.',
   too_long: 'That message is too long. Try asking about one step at a time.',
 };
 const STARTERS = ['I don\'t understand how to divide fractions', 'How do I start factorising x^2 + 5x + 6?', 'Why is 5^0 equal to 1?', 'Can you check my working for 3x + 7 = 22?'];

@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) return json({ error: 'not_configured' }, 503);
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-lite-latest';
+  const backup = Deno.env.get('GEMINI_BACKUP_MODEL') || 'gemini-flash-latest';
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
@@ -65,7 +66,7 @@ Deno.serve(async (req) => {
 
   // Keep thinking minimal so replies come quickly; fall back if a model rejects the setting
   // Give up after 25 seconds so students get a clear message instead of an endless wait
-  const ask = (lowThinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const ask = (lowThinking: boolean, useModel = model) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${useModel}:generateContent`, {
     method: 'POST',
     signal: AbortSignal.timeout(25000),
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -86,21 +87,31 @@ Deno.serve(async (req) => {
     }),
   });
   const t0 = Date.now();
-  let res: Response;
+  let res: Response | null = null;
+  // Free-tier models are sometimes overloaded (503) or rate-limited (429): retry once, then try the backup model
+  const attempts: [string, number][] = [[model, 0], [model, 700], [backup, 0]];
   try {
-    res = await ask(true);
-    if (res.status === 400) {
-      console.warn('thinkingConfig rejected, retrying without it', (await res.text()).slice(0, 300));
-      res = await ask(false);
+    for (const [i, [m, wait]] of attempts.entries()) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      res = await ask(true, m);
+      if (res.status === 400) {
+        console.warn('thinkingConfig rejected by', m, (await res.text()).slice(0, 300));
+        res = await ask(false, m);
+      }
+      if (res.ok || ![429, 500, 503].includes(res.status)) break;
+      if (i === attempts.length - 1) break;
+      console.warn('gemini', m, res.status, 'retrying');
+      await res.body?.cancel();
     }
   } catch (e) {
     console.error('gemini timeout or network', String(e), Date.now() - t0);
     return json({ error: 'busy' }, 504);
   }
+  res = res!;
   console.log('gemini ms', Date.now() - t0, 'status', res.status);
   if (!res.ok) {
     console.error('gemini', res.status, (await res.text()).slice(0, 500));
-    return json({ error: res.status === 429 ? 'busy' : 'tutor_unavailable' }, 502);
+    return json({ error: [429, 500, 503].includes(res.status) ? 'busy' : 'tutor_unavailable' }, 502);
   }
   const out = await res.json();
   const raw = out?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('') || '';
