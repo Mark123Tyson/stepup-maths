@@ -5,6 +5,8 @@ import Icon from '../Icon';
 import { supabase } from '../supabase';
 import { useAuth, displayName } from '../auth';
 import { MASTERED } from '../data';
+import AccountSettings from '../components/AccountSettings';
+import { useLocation } from 'react-router-dom';
 
 const ROLE = { student: 'Student', lecturer: 'Lecturer', admin: 'Administrator' };
 
@@ -16,6 +18,10 @@ export default function Profile() {
   const [busy, setBusy] = useState(false);
   const [stats, setStats] = useState(null);
   const [teaches, setTeaches] = useState([]);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#settings') setTimeout(() => document.getElementById('settings')?.scrollIntoView({ behavior: 'smooth' }), 150);
+  }, [hash]);
 
   useEffect(() => {
     if (profile.role === 'student') {
@@ -64,7 +70,7 @@ export default function Profile() {
             {profile.role === 'student' && <div><dt>Student ID</dt><dd>{profile.student_code}</dd></div>}
             {profile.role === 'student' && <div><dt>Module</dt><dd>{profile.modules ? `${profile.modules.code} · ${profile.modules.name}` : 'Not chosen'}</dd></div>}
             {profile.role === 'lecturer' && <div><dt>Teaching</dt><dd>{teaches.length ? teaches.map((t) => `${t.modules.code} · ${t.modules.name}`).join(', ') : 'No module linked yet'}</dd></div>}
-            <div><dt>Joined</dt><dd>{new Date(profile.created_at || user.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
+            {(profile.created_at || user.created_at) && <div><dt>Joined</dt><dd>{new Date(profile.created_at || user.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>}
             {profile.role === 'student' && <div><dt>Consent given</dt><dd>{profile.consent_at ? new Date(profile.consent_at).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Not yet'}</dd></div>}
             {profile.role === 'student' && <div><dt>Tracking</dt><dd>{profile.opted_out ? 'Off' : 'On'}</dd></div>}
           </dl>
@@ -88,7 +94,8 @@ export default function Profile() {
         )}
       </div>
 
-      <p className="small">Tracking, privacy and deleting your data are in <Link to="/settings">Settings</Link>.</p>
+      <div className="section-head" id="settings" style={{ marginTop: 26 }}><h3>Settings</h3></div>
+      <AccountSettings />
     </Shell>
   );
 }

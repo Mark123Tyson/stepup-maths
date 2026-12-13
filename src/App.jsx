@@ -8,7 +8,6 @@ import NeedsSetup from './components/NeedsSetup';
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const StudentHome = lazy(() => import('./pages/StudentHome'));
 const Concepts = lazy(() => import('./pages/Concepts'));
-const Settings = lazy(() => import('./pages/Settings'));
 const LecturerHome = lazy(() => import('./pages/LecturerHome'));
 const AdminConcepts = lazy(() => import('./pages/AdminConcepts'));
 const AdminUsers = lazy(() => import('./pages/AdminUsers'));
@@ -49,7 +48,7 @@ export default function App() {
 
   const common = [
     <Route key="pr" path="/profile" element={<Profile />} />,
-    <Route key="s" path="/settings" element={<Settings />} />,
+    <Route key="s" path="/settings" element={<Navigate to="/profile#settings" replace />} />,
     <Route key="p" path="/privacy" element={<Privacy />} />,
   ];
   let routes;

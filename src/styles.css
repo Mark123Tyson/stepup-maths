@@ -470,3 +470,18 @@ a.top-user:hover .avatar { border-color: var(--gold-light); }
 @media (max-width: 700px) { .invite-form { grid-template-columns: 1fr; } }
 .staff-note { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 46ch; }
 .staff-note b { color: var(--gold-light); }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 12px; }
+.settings-grid .card { margin: 0; }
+.settings-grid .wide { grid-column: 1 / -1; }
+.settings-grid .form .btn { justify-self: start; }
+.mode-tabs { display: inline-grid; grid-template-columns: 1fr 1fr; background: var(--panel); border-radius: 10px; padding: 4px; margin-top: 12px; }
+.mode-tabs button { border: 0; background: none; color: var(--muted); padding: 7px 14px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600; font-size: .88rem; }
+.mode-tabs button.on { background: var(--blue); color: #fff; }
+.bulk { margin-top: 12px; display: grid; gap: 10px; }
+.bulk-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.bulk-bar select { width: auto; flex: 1; min-width: 200px; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.list-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.list-tools input { width: auto; min-width: 220px; padding: 7px 10px; }
+.settings-grid > .card:only-child { max-width: 520px; }
