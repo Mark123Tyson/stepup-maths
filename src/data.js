@@ -10,10 +10,11 @@ export function useConcepts(profile) {
     (async () => {
       const [{ data: concepts }, { data: mastery }] = await Promise.all([
         supabase.from('concepts').select('*').eq('module_id', profile.module_id).order('sort'),
-        supabase.from('mastery').select('concept_id, p_known').eq('user_id', profile.id),
+        supabase.from('mastery').select('concept_id, p_known, updated_at').eq('user_id', profile.id),
       ]);
-      const m = Object.fromEntries((mastery || []).map((r) => [r.concept_id, r.p_known]));
-      const list = (concepts || []).map((c) => ({ ...c, p: m[c.id] ?? null }));
+      const m = Object.fromEntries((mastery || []).map((r) => [r.concept_id, r]));
+      // lastAt = when the student last answered a question on this topic (for spaced review)
+      const list = (concepts || []).map((c) => ({ ...c, p: m[c.id]?.p_known ?? null, lastAt: m[c.id]?.updated_at ?? null }));
       if (alive) setState({ loading: false, concepts: list });
     })();
     return () => { alive = false; };
@@ -64,3 +65,13 @@ export const RISK = {
   'At Risk of Conceptual Struggle': { cls: 'warn', student: 'We noticed you might need extra support', tip: 'This is not a mark. Your lecturer may get in touch to help, and practising the topics below is the best next step.' },
   'No recent data': { cls: 'neutral', student: 'We have not seen you practise lately', tip: 'Take the diagnostic or a short practice session so the app can help you.' },
 };
+
+// Mastered topics not practised for a while, so they do not fade
+export const REVIEW_AFTER_DAYS = 14;
+export function dueForReview(concepts) {
+  const cutoff = Date.now() - REVIEW_AFTER_DAYS * 86400000;
+  return concepts.filter((c) => c.p !== null && c.p >= MASTERED && c.lastAt && new Date(c.lastAt).getTime() < cutoff);
+}
+
+// Pick the difficulty that suits the student's current mastery
+export const targetDifficulty = (p) => (p === null || p < 0.4 ? 1 : p < 0.75 ? 2 : 3);

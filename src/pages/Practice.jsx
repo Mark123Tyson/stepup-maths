@@ -4,7 +4,7 @@ import Shell from '../layout/Shell';
 import Icon from '../Icon';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
-import { useConcepts, useDiagnosticDone, nextConcept, shuffle, conceptStatus } from '../data';
+import { useConcepts, useDiagnosticDone, nextConcept, shuffle, conceptStatus, targetDifficulty, dueForReview } from '../data';
 
 const pct = (p) => `${Math.round((p ?? 0) * 100)}%`;
 
@@ -30,6 +30,11 @@ export default function Practice() {
         </label>
         <Link to="/practice?mode=diagnostic" className="small">Retake the diagnostic</Link>
       </div>
+      {dueForReview(concepts).length > 0 && (
+        <div className="review-chips"><span className="small">Quick review due:</span>
+          {dueForReview(concepts).map((c) => <button key={c.id} className="pill" onClick={() => setParams({ concept: c.id })}>{c.name}</button>)}
+        </div>
+      )}
       {chosen && <Session key={chosen.id} concept={chosen} />}
     </Shell>
   );
@@ -104,31 +109,59 @@ function DiagnosticSummary({ concepts, results }) {
   );
 }
 
-// Endless practice on one concept, avoiding repeats until all questions have been seen
+// Practice on one concept. Each question is chosen to suit current mastery:
+// easier while the topic is weak, harder as it improves, avoiding recent repeats.
 function Session({ concept }) {
+  const { profile } = useAuth();
   const [pool, setPool] = useState(null);
-  const [i, setI] = useState(0);
+  const [recent, setRecent] = useState([]);
+  const [q, setQ] = useState(null);
+  const [n, setN] = useState(0);
   const [p, setP] = useState(concept.p);
   const [score, setScore] = useState({ right: 0, total: 0 });
+
+  const pick = (all, seen, mastery) => {
+    const want = targetDifficulty(mastery);
+    const fresh = all.filter((x) => !seen.includes(x.id));
+    const options = fresh.length ? fresh : all.filter((x) => x.id !== seen.at(-1));
+    const byGap = (x) => Math.abs(x.difficulty - want);
+    const best = Math.min(...options.map(byGap));
+    return shuffle(options.filter((x) => byGap(x) === best))[0] || null;
+  };
+
   useEffect(() => {
-    supabase.from('questions').select('id, concept_id, prompt, choices, difficulty').eq('concept_id', concept.id)
-      .then(({ data }) => setPool(shuffle(data || []).sort((a, b) => a.difficulty - b.difficulty)));
-  }, [concept.id]);
+    (async () => {
+      const [{ data: qs }, { data: done }] = await Promise.all([
+        supabase.from('questions').select('id, concept_id, prompt, choices, difficulty').eq('concept_id', concept.id),
+        supabase.from('attempts').select('question_id').eq('user_id', profile.id).eq('concept_id', concept.id)
+          .gte('created_at', new Date(Date.now() - 3 * 86400000).toISOString()),
+      ]);
+      const seen = (done || []).map((d) => d.question_id);
+      setPool(qs || []); setRecent(seen); setQ(pick(qs || [], seen, concept.p));
+    })();
+  }, [concept.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!pool) return <p className="muted">Loading questions…</p>;
-  if (!pool.length) return <section className="card"><p className="muted">No questions for this topic yet.</p></section>;
-  const q = pool[i % pool.length];
+  if (!q) return <section className="card"><p className="muted">No questions for this topic yet.</p></section>;
   const st = conceptStatus(p);
+  const levels = ['', 'basic', 'standard', 'harder'];
+
   return (
     <div className="practice-grid">
-      <QuestionCard key={`${q.id}-${i}`} q={q} topic={concept.name} source="practice"
-        onDone={(r) => { if (r.p_known != null) setP(r.p_known); setScore((s) => ({ right: s.right + (r.correct ? 1 : 0), total: s.total + 1 })); setI(i + 1); }} />
+      <QuestionCard key={`${q.id}-${n}`} q={q} topic={concept.name} source="practice"
+        onDone={(r) => {
+          const np = r.p_known ?? p; const seen = [...recent, q.id];
+          setP(np); setRecent(seen); setN(n + 1);
+          setScore((s) => ({ right: s.right + (r.correct ? 1 : 0), total: s.total + 1 }));
+          setQ(pick(pool, seen, np));
+        }} />
       <aside className="card mastery-card">
         <p className="tag">YOUR MASTERY</p>
-        <p className="big">{pct(p)}</p>
-        <div className="bar"><span style={{ width: pct(p) }} /></div>
+        <p className="big">{Math.round((p ?? 0) * 100)}%</p>
+        <div className="bar"><span style={{ width: `${Math.round((p ?? 0) * 100)}%` }} /></div>
         <span className={`status s-${st.cls}`}>{st.label}</span>
-        <p className="small" style={{ marginTop: 12 }}>{score.total > 0 && <>This session: {score.right} of {score.total} correct.<br /></>}Mastery goes up with right answers, more for questions you are unlikely to guess, and down a little with wrong ones.</p>
+        <p className="small" style={{ marginTop: 12 }}>{score.total > 0 && <>This session: {score.right} of {score.total} correct.<br /></>}Questions are set at a {levels[targetDifficulty(p)]} level for you now, and get harder as your mastery grows.</p>
+        <Link to={`/tutor?concept=${concept.id}`} className="btn btn-ghost sm" style={{ marginTop: 10 }}>Stuck? Ask the tutor</Link>
       </aside>
     </div>
   );

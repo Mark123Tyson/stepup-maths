@@ -16,6 +16,8 @@ import AdminQuestions from './pages/AdminQuestions';
 import StudentDetail from './pages/StudentDetail';
 import Heatmap from './pages/Heatmap';
 import Appeals from './pages/Appeals';
+import Tutor from './pages/Tutor';
+import Alerts from './pages/Alerts';
 
 export default function App() {
   const { session, profile, loading, error, signOut } = useAuth();
@@ -31,7 +33,7 @@ export default function App() {
         <Route path="/" element={<LecturerHome />} />
         <Route path="/student/:id" element={<StudentDetail />} />
         <Route path="/heatmap" element={<Heatmap />} />
-        <Route path="/alerts" element={<Soon phase={4} icon="alert" what="Support Alerts appear when a student keeps asking the tutor for direct answers, a sign they are stuck and may need you." />} />
+        <Route path="/alerts" element={<Alerts />} />
         <Route path="/appeals" element={<Appeals />} />
         {common}
         <Route path="*" element={<Navigate to="/" />} />
@@ -55,7 +57,7 @@ export default function App() {
       <Route path="/concepts" element={<Concepts />} />
       <Route path="/practice" element={<Practice />} />
       <Route path="/progress" element={<ProgressPage />} />
-      <Route path="/tutor" element={<Soon phase={4} icon="chat" what="A Socratic AI tutor that answers with hints and questions, never final answers to graded work." />} />
+      <Route path="/tutor" element={<Tutor />} />
       {common}
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

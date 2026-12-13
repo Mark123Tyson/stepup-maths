@@ -319,3 +319,37 @@ a.pill-days:hover { color: #fff; }
   .col.wide, .col.narrow { width: 100%; }
   .appeal-grid { grid-template-columns: 1fr; }
 }
+
+/* Phase 4: tutor, alerts, review */
+.review-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 16px; }
+.tutor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.chat { display: flex; flex-direction: column; padding: 0; height: calc(100vh - 200px); min-height: 480px; overflow: hidden; }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.chat-head p { margin: 0; }
+.chat-head select { width: auto; max-width: 200px; padding: 8px 10px; }
+.chat-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.chat-empty { margin: auto 0; text-align: center; }
+.starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.starters .pill { background: none; font: inherit; font-size: .88rem; }
+.starters .pill:hover { border-color: var(--gold); color: var(--gold-light); }
+.bubble { max-width: 78%; padding: 11px 15px; border-radius: 16px; white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
+.bubble.user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.tutor { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.typing { display: flex; gap: 5px; padding: 14px 16px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); animation: blink 1.2s infinite ease-in-out; }
+.typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.chat-input { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.chat-input textarea { min-height: 46px; max-height: 140px; }
+.chat-input .btn { padding: 0 16px; }
+.tips p { margin: 0; }
+@media (max-width: 1000px) { .tutor-layout { grid-template-columns: 1fr; } .tips { display: none; } }
+@media (max-width: 640px) {
+  .chat { height: calc(100vh - 150px); min-height: 400px; }
+  .chat-head { flex-wrap: wrap; }
+  .chat-head select { max-width: none; width: 100%; }
+  .bubble { max-width: 90%; }
+}
+@media (prefers-reduced-motion: reduce) { .typing span { animation: none; opacity: .7; } }
+button.pill { background: none; font: inherit; font-size: .88rem; }
+button.pill:hover { border-color: var(--gold); color: var(--gold-light); }

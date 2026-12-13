@@ -4,7 +4,7 @@ import Shell from '../layout/Shell';
 import Icon from '../Icon';
 import { useAuth, displayName } from '../auth';
 import WeeklyCheck from '../components/WeeklyCheck';
-import { useConcepts, conceptStatus, MASTERED, useDiagnosticDone, nextConcept } from '../data';
+import { useConcepts, conceptStatus, MASTERED, useDiagnosticDone, nextConcept, dueForReview } from '../data';
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
@@ -81,6 +81,12 @@ export default function StudentHome() {
                 <span><b>Diagnostic quiz</b><small>{profile?.modules?.code} · about 10 minutes</small></span>
                 {diagDone ? <span className="pill-days done">Done</span> : <Link to="/practice?mode=diagnostic" className="pill-days">Not started</Link>}
               </li>
+              {dueForReview(concepts).map((c) => (
+                <li key={c.id}>
+                  <span><b>Quick review: {c.name}</b><small>Mastered, but not practised for 2 weeks</small></span>
+                  <Link to={`/practice?concept=${c.id}`} className="pill-days">Review</Link>
+                </li>
+              ))}
               <li>
                 <span><b>Weekly check</b><small>Runs by itself every Monday morning</small></span>
                 <span className="pill-days later">Mondays</span>
