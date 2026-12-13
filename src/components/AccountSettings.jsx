@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
+import { THEMES, useTheme } from '../theme';
 
 // Settings shown on My Profile: password for everyone; tracking and data controls for students
 export default function AccountSettings() {
@@ -12,6 +13,7 @@ export default function AccountSettings() {
   const [confirm, setConfirm] = useState('');
   const [note, setNote] = useState(null);
   const student = profile?.role === 'student';
+  const [theme, setTheme] = useTheme();
 
   const changePassword = async (e) => {
     e.preventDefault(); setPwMsg(null);
@@ -36,6 +38,19 @@ export default function AccountSettings() {
 
   return (
     <div className="settings-grid">
+      <section className="card wide">
+        <h3>Appearance</h3>
+        <p className="muted">Choose how StepUp Maths looks on this device.</p>
+        <div className="theme-picker" role="radiogroup" aria-label="Appearance">
+          {THEMES.map((t) => (
+            <label key={t.id} className={`theme-opt${theme === t.id ? ' on' : ''}`}>
+              <input type="radio" name="theme" checked={theme === t.id} onChange={() => setTheme(t.id)} />
+              <span className="theme-swatch" aria-hidden="true"><i style={{ background: t.swatch[0] }} /><i style={{ background: t.swatch[1] }} /></span>
+              <span>{t.label}<br /><small>{t.note}</small></span>
+            </label>
+          ))}
+        </div>
+      </section>
       <section className="card">
         <h3>Password</h3>
         <form className="form" onSubmit={changePassword}>

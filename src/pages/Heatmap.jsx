@@ -6,7 +6,7 @@ import { useClass } from '../lecturer';
 
 // Colour for a mastery value: red-ish (low) through blue to gold (mastered)
 const cell = (p) => {
-  if (p === null || p === undefined) return { background: 'rgba(255,255,255,.04)', color: 'var(--dim)' };
+  if (p === null || p === undefined) return { background: 'var(--tint-2)', color: 'var(--dim)' };
   if (p >= 0.95) return { background: 'rgba(212,175,55,.85)', color: '#050b18' };
   if (p >= 0.6) return { background: 'rgba(37,99,235,.75)', color: '#fff' };
   if (p >= 0.4) return { background: 'rgba(37,99,235,.35)', color: '#fff' };

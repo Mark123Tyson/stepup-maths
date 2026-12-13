@@ -5,6 +5,9 @@ import { AuthProvider } from './auth';
 import App from './App';
 import ErrorBoundary from './ErrorBoundary';
 import './styles.css';
+import { applyTheme } from './theme';
+
+applyTheme();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

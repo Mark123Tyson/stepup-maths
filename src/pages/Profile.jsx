@@ -56,7 +56,7 @@ export default function Profile() {
               <button type="button" className="btn btn-ghost sm" onClick={() => { setEditing(false); setNewName(identity?.full_name || ''); }}>Cancel</button>
             </form>
           ) : (
-            <h2>{name} <button className="linkish small-link" onClick={() => setEditing(true)}>Edit name</button></h2>
+            <h2>{name} <button type="button" className="icon-btn" onClick={() => setEditing(true)}><Icon name="pencil" size={14} />Edit name</button></h2>
           )}
           <p className="muted">{ROLE[profile.role]}{profile.student_code && profile.role === 'student' ? ` · ${profile.student_code}` : ''}</p>
         </div>

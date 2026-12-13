@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth, displayName, setupDone } from '../auth';
 import Icon from '../Icon';
+import { useTheme } from '../theme';
 
 // Sidebar groups per role, in the VClass pattern (Learning / Support / Account)
 const NAV = {
@@ -36,6 +37,8 @@ export default function Shell({ children, title, crumbs = [] }) {
   const role = profile?.role || 'student';
   const name = displayName(identity, user);
   const heading = title || pageTitle(pathname, role);
+  const [theme, setTheme] = useTheme();
+  const isDark = document.documentElement.dataset.theme === 'dark';
 
   return (
     <div className="shell">
@@ -62,6 +65,10 @@ export default function Shell({ children, title, crumbs = [] }) {
           <button type="button" className="burger" aria-label="Menu" onClick={() => setOpen(true)}><span /><span /><span /></button>
           <h1 className="top-title">{heading}</h1>
           <span className="role-chip">{ROLE_LABEL[role]}</span>
+          <button type="button" className="theme-btn" onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            aria-label={isDark ? 'Switch to light appearance' : 'Switch to dark appearance'} title={`Appearance: ${theme}. More choices in Profile & Settings`}>
+            <Icon name={isDark ? 'sun' : 'moon'} size={18} />
+          </button>
           <Link to="/profile" className="top-user" title="My profile">
             <span><b>{name}</b><small>{role === 'student' ? profile?.student_code : user?.email}</small></span>
             <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
