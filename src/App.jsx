@@ -1,43 +1,60 @@
-import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { useAuth } from './auth';
+import React, { Suspense, lazy, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth, setupDone } from './auth';
 import AuthPage from './pages/AuthPage';
-import Onboarding from './pages/Onboarding';
-import StudentHome from './pages/StudentHome';
-import Concepts from './pages/Concepts';
-import Settings from './pages/Settings';
-import LecturerHome from './pages/LecturerHome';
-import AdminConcepts from './pages/AdminConcepts';
-import AdminUsers from './pages/AdminUsers';
-import Soon from './pages/Soon';
-import Practice from './pages/Practice';
-import ProgressPage from './pages/Progress';
-import AdminQuestions from './pages/AdminQuestions';
-import StudentDetail from './pages/StudentDetail';
-import Heatmap from './pages/Heatmap';
-import Appeals from './pages/Appeals';
-import Tutor from './pages/Tutor';
-import Alerts from './pages/Alerts';
-import AdminExport from './pages/AdminExport';
-import Feedback from './pages/Feedback';
-import Privacy from './pages/Privacy';
-import MyData from './pages/MyData';
-import Profile from './pages/Profile';
-import { useLocation } from 'react-router-dom';
+import NeedsSetup from './components/NeedsSetup';
+
+// Each screen is downloaded only when it is first opened, so the app starts quickly
+const Onboarding = lazy(() => import('./pages/Onboarding'));
+const StudentHome = lazy(() => import('./pages/StudentHome'));
+const Concepts = lazy(() => import('./pages/Concepts'));
+const Settings = lazy(() => import('./pages/Settings'));
+const LecturerHome = lazy(() => import('./pages/LecturerHome'));
+const AdminConcepts = lazy(() => import('./pages/AdminConcepts'));
+const AdminUsers = lazy(() => import('./pages/AdminUsers'));
+const Practice = lazy(() => import('./pages/Practice'));
+const ProgressPage = lazy(() => import('./pages/Progress'));
+const AdminQuestions = lazy(() => import('./pages/AdminQuestions'));
+const StudentDetail = lazy(() => import('./pages/StudentDetail'));
+const Heatmap = lazy(() => import('./pages/Heatmap'));
+const Appeals = lazy(() => import('./pages/Appeals'));
+const Tutor = lazy(() => import('./pages/Tutor'));
+const Alerts = lazy(() => import('./pages/Alerts'));
+const AdminExport = lazy(() => import('./pages/AdminExport'));
+const Feedback = lazy(() => import('./pages/Feedback'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const MyData = lazy(() => import('./pages/MyData'));
+const Profile = lazy(() => import('./pages/Profile'));
+
+const Splash = ({ children }) => <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" />{children}</div>;
 
 export default function App() {
-  const { session, profile, loading, error, signOut } = useAuth();
+  const { session, user, profile, loading, error, signOut } = useAuth();
   const { pathname } = useLocation();
-  if (session === undefined || loading) return <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" /><p>Loading StepUp Maths…</p></div>;
+  const navigate = useNavigate();
+  const skipKey = user ? `stepup-skip-setup-${user.id}` : '';
+  const [skipped, setSkipped] = useState(() => { try { return !!skipKey && localStorage.getItem(skipKey) === '1'; } catch { return false; } });
+  const skip = () => { try { localStorage.setItem(skipKey, '1'); } catch { /* ignore */ } setSkipped(true); navigate('/'); };
+
+  if (session === undefined || loading) return <Splash><p>Loading StepUp Maths…</p></Splash>;
   if (!session) return <AuthPage />;
-  if (!profile) return <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" /><p>Sorry, your account could not be loaded{error ? `: ${error}` : '.'}</p><button className="btn btn-ghost" onClick={signOut}>Sign out</button></div>;
-  if (profile.role === 'student' && (!profile.consent_at || !profile.module_id)) {
-    return pathname === '/privacy' ? <Privacy standalone /> : <Onboarding />;
+  if (!profile) return <Splash><p>Sorry, your account could not be loaded{error ? `: ${error}` : '.'}</p><button className="btn btn-ghost" onClick={signOut}>Sign out</button></Splash>;
+
+  const page = (el) => <Suspense fallback={<Splash><p>Loading…</p></Splash>}>{el}</Suspense>;
+
+  // New students can finish setting up now, or look around first and finish later
+  if (profile.role === 'student' && !setupDone(profile) && !skipped && pathname !== '/setup') {
+    return page(pathname === '/privacy' ? <Privacy standalone /> : <Onboarding onSkip={skip} />);
   }
 
-  const common = [<Route key="pr" path="/profile" element={<Profile />} />, <Route key="s" path="/settings" element={<Settings />} />, <Route key="p" path="/privacy" element={<Privacy />} />];
+  const common = [
+    <Route key="pr" path="/profile" element={<Profile />} />,
+    <Route key="s" path="/settings" element={<Settings />} />,
+    <Route key="p" path="/privacy" element={<Privacy />} />,
+  ];
+  let routes;
   if (profile.role === 'lecturer') {
-    return (
+    routes = (
       <Routes>
         <Route path="/" element={<LecturerHome />} />
         <Route path="/student/:id" element={<StudentDetail />} />
@@ -48,9 +65,8 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     );
-  }
-  if (profile.role === 'admin') {
-    return (
+  } else if (profile.role === 'admin') {
+    routes = (
       <Routes>
         <Route path="/" element={<AdminConcepts />} />
         <Route path="/questions" element={<AdminQuestions />} />
@@ -61,18 +77,22 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     );
+  } else {
+    const gated = (el, what) => <NeedsSetup what={what}>{el}</NeedsSetup>;
+    routes = (
+      <Routes>
+        <Route path="/" element={<StudentHome />} />
+        <Route path="/concepts" element={<Concepts />} />
+        <Route path="/setup" element={setupDone(profile) ? <Navigate to="/" /> : <Onboarding onSkip={skip} />} />
+        <Route path="/practice" element={gated(<Practice />, 'practise and take the diagnostic')} />
+        <Route path="/progress" element={gated(<ProgressPage />, 'see your progress')} />
+        <Route path="/tutor" element={gated(<Tutor />, 'use the AI tutor')} />
+        <Route path="/feedback" element={gated(<Feedback />, 'give feedback')} />
+        <Route path="/my-data" element={<MyData />} />
+        {common}
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    );
   }
-  return (
-    <Routes>
-      <Route path="/" element={<StudentHome />} />
-      <Route path="/concepts" element={<Concepts />} />
-      <Route path="/practice" element={<Practice />} />
-      <Route path="/progress" element={<ProgressPage />} />
-      <Route path="/tutor" element={<Tutor />} />
-      <Route path="/feedback" element={<Feedback />} />
-      <Route path="/my-data" element={<MyData />} />
-      {common}
-      <Route path="*" element={<Navigate to="/" />} />
-    </Routes>
-  );
+  return page(routes);
 }

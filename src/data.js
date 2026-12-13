@@ -5,11 +5,14 @@ import { supabase } from './supabase';
 export function useConcepts(profile) {
   const [state, setState] = useState({ loading: true, concepts: [] });
   useEffect(() => {
-    if (!profile?.module_id) return;
+    if (!profile?.id) return;
     let alive = true;
     (async () => {
+      // While a new student is looking around, preview the first module's topics
+      let moduleId = profile.module_id;
+      if (!moduleId) moduleId = (await supabase.from('modules').select('id').order('code').limit(1).maybeSingle()).data?.id;
       const [{ data: concepts }, { data: mastery }] = await Promise.all([
-        supabase.from('concepts').select('*').eq('module_id', profile.module_id).order('sort'),
+        supabase.from('concepts').select('*').eq('module_id', moduleId).order('sort'),
         supabase.from('mastery').select('concept_id, p_known, updated_at').eq('user_id', profile.id),
       ]);
       const m = Object.fromEntries((mastery || []).map((r) => [r.concept_id, r]));
@@ -18,7 +21,7 @@ export function useConcepts(profile) {
       if (alive) setState({ loading: false, concepts: list });
     })();
     return () => { alive = false; };
-  }, [profile?.module_id, profile?.id]);
+  }, [profile?.module_id, profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return state;
 }
 

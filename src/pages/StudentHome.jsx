@@ -27,7 +27,7 @@ export default function StudentHome() {
             <div className="hero-left">
               <p className="muted">{today}</p>
               <h2>{greeting()}, {first}</h2>
-              <p className="muted">{profile?.modules?.code} · {profile?.modules?.name}</p>
+              <p className="muted">{profile?.modules ? `${profile.modules.code} · ${profile.modules.name}` : 'Previewing Introductory Mathematics'}</p>
               <div className="next-step">
                 <span className="next-icon"><Icon name="target" /></span>
                 <div>

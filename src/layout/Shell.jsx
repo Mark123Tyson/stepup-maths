@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { useAuth, displayName } from '../auth';
+import { useAuth, displayName, setupDone } from '../auth';
 import Icon from '../Icon';
 
 // Sidebar groups per role, in the VClass pattern (Learning / Support / Account)
@@ -67,6 +67,12 @@ export default function Shell({ children, title, crumbs = [] }) {
           </Link>
         </header>
 
+        {role === 'student' && !setupDone(profile) && pathname !== '/setup' && (
+          <div className="setup-banner" role="status">
+            <span><b>You are looking around.</b> Finish setting up to start learning and save your progress.</span>
+            <Link to="/setup" className="btn btn-light sm">Finish setting up</Link>
+          </div>
+        )}
         <div className="content">
           <p className="crumbs">
             <Link to="/" aria-label="Home"><Icon name="home" size={18} /></Link>

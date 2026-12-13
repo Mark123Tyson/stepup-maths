@@ -56,3 +56,6 @@ export const useAuth = () => useContext(AuthContext);
 export function displayName(identity, user) {
   return identity?.full_name || user?.email?.split('@')[0] || 'there';
 }
+
+// A student is ready to learn once they have given consent and chosen a module
+export const setupDone = (profile) => profile?.role !== 'student' || (!!profile?.consent_at && !!profile?.module_id);

@@ -3,7 +3,7 @@ import { supabase } from '../supabase';
 import { useAuth } from '../auth';
 
 // Step 1: plain-language consent. Step 2: module and the cold-start survey from the report.
-export default function Onboarding() {
+export default function Onboarding({ onSkip }) {
   const { user, profile, refresh, signOut } = useAuth();
   const [step, setStep] = useState(profile?.consent_at ? 2 : 1);
   const [modules, setModules] = useState([]);
@@ -47,6 +47,7 @@ export default function Onboarding() {
     <div className="onboard">
       <div className="onboard-card">
         <p className="eyebrow">Step {step} of 2</p>
+        {step === 1 && onSkip && <p className="small skip-hint">Not ready? You can look around the app first and finish this later. Nothing is recorded until you do.</p>}
         {step === 1 ? (
           <>
             <h1>Before you start</h1>
@@ -60,7 +61,7 @@ export default function Onboarding() {
             <p>If the app suggests you need extra practice, that is a suggestion, not a mark. You can appeal it, and you can stop tracking at any time in Settings. This follows Uganda's Data Protection and Privacy Act, 2019. <a href="/privacy">Read the full privacy notice</a>.</p>
             <div className="row">
               <button type="button" className="btn btn-primary" disabled={busy} onClick={agree}>I agree, continue</button>
-              <button type="button" className="btn btn-ghost" onClick={signOut}>Not now, sign out</button>
+              {onSkip && <button type="button" className="btn btn-ghost" onClick={onSkip}>Look around first</button>}
             </div>
           </>
         ) : (
@@ -76,7 +77,10 @@ export default function Onboarding() {
             {pick('prefers', { label: 'What helps you learn best?', values: ['Short videos', 'Written steps', 'Practice questions'] })}
             {pick('device', { label: 'What do you mostly use?', values: ['Phone', 'Laptop', 'Campus computer'] })}
             {pick('internet', { label: 'Your internet', values: ['Wi-Fi', 'Mobile data', 'Often offline'] })}
-            <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Start learning'}</button>
+            <div className="row">
+              <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Start learning'}</button>
+              {onSkip && <button type="button" className="btn btn-ghost" onClick={onSkip}>Finish later</button>}
+            </div>
           </form>
         )}
       </div>
