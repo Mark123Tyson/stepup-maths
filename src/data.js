@@ -1,23 +1,35 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
+// Topics change rarely, so each module's list is fetched once per visit and shared by all screens.
+// The last combined result is kept too, so returning to a screen shows it at once while it refreshes.
+const topicCache = new Map();
+const lastResult = new Map();
+
 // Concepts of the student's module with their mastery (0–1), or null when not started
 export function useConcepts(profile) {
-  const [state, setState] = useState({ loading: true, concepts: [] });
+  const key = profile?.id ? `${profile.id}:${profile.module_id || ''}` : '';
+  const [state, setState] = useState(() => (lastResult.has(key) ? { loading: false, concepts: lastResult.get(key) } : { loading: true, concepts: [] }));
   useEffect(() => {
     if (!profile?.id) return;
     let alive = true;
     (async () => {
       // While a new student is looking around, preview the first module's topics
       let moduleId = profile.module_id;
-      if (!moduleId) moduleId = (await supabase.from('modules').select('id').order('code').limit(1).maybeSingle()).data?.id;
+      if (!moduleId) moduleId = topicCache.get('first') || (await supabase.from('modules').select('id').order('code').limit(1).maybeSingle()).data?.id;
+      if (!profile.module_id) topicCache.set('first', moduleId);
+      const topicsReq = topicCache.has(moduleId)
+        ? Promise.resolve({ data: topicCache.get(moduleId) })
+        : supabase.from('concepts').select('*').eq('module_id', moduleId).order('sort');
       const [{ data: concepts }, { data: mastery }] = await Promise.all([
-        supabase.from('concepts').select('*').eq('module_id', moduleId).order('sort'),
+        topicsReq,
         supabase.from('mastery').select('concept_id, p_known, updated_at').eq('user_id', profile.id),
       ]);
+      if (concepts) topicCache.set(moduleId, concepts);
       const m = Object.fromEntries((mastery || []).map((r) => [r.concept_id, r]));
       // lastAt = when the student last answered a question on this topic (for spaced review)
       const list = (concepts || []).map((c) => ({ ...c, p: m[c.id]?.p_known ?? null, lastAt: m[c.id]?.updated_at ?? null }));
+      lastResult.set(key, list);
       if (alive) setState({ loading: false, concepts: list });
     })();
     return () => { alive = false; };

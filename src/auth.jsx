@@ -11,22 +11,23 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null);
   const [loaded, setLoaded] = useState(false);
 
+  // Remember the profile on this device so the app can show straight away next time
+  const cacheKey = (id) => `stepup-me-${id}`;
+  const fromCache = (id) => { try { return JSON.parse(localStorage.getItem(cacheKey(id)) || 'null'); } catch { return null; } };
+  const apply = (me) => {
+    const { identity: idn, ...prof } = me || {};
+    setProfile(me ? prof : null);
+    setIdentity(me ? idn : null);
+  };
+
+  // One request returns the profile, the module, the name, and applies any lecturer invite
   const load = useCallback(async (user) => {
     if (!user) { setProfile(null); setIdentity(null); setLoaded(true); return; }
-    // profiles links to modules twice (own module, and lecturer_modules), so name the link to use
-    const [pr, ir] = await Promise.all([
-      supabase.from('profiles').select('*, modules!profiles_module_id_fkey(code, name)').eq('id', user.id).maybeSingle(),
-      supabase.from('identities').select('*').eq('user_id', user.id).maybeSingle(),
-    ]);
-    let prof = pr.data;
-    // A student account whose email is on the admin's staff invite list becomes a lecturer
-    if (prof?.role === 'student') {
-      const { data: upgraded } = await supabase.rpc('claim_staff_invite');
-      if (upgraded) prof = (await supabase.from('profiles').select('*, modules!profiles_module_id_fkey(code, name)').eq('id', user.id).maybeSingle()).data;
-    }
-    setError(pr.error?.message || (!prof ? 'Your profile was not found.' : null));
-    setProfile(prof);
-    setIdentity(ir.data);
+    const { data, error: err } = await supabase.rpc('me');
+    if (err && fromCache(user.id)) { setLoaded(true); return; } // offline or busy: keep what we have
+    setError(err?.message || (!data ? 'Your profile was not found.' : null));
+    apply(data);
+    try { if (data) localStorage.setItem(cacheKey(user.id), JSON.stringify(data)); } catch { /* ignore */ }
     setLoaded(true);
   }, []);
 
@@ -38,11 +39,13 @@ export function AuthProvider({ children }) {
       const id = s?.user?.id ?? null;
       if (id === lastUser && event === 'TOKEN_REFRESHED') return;
       lastUser = id;
-      setLoaded(false);
+      const cached = id ? fromCache(id) : null;
+      if (cached) { apply(cached); setLoaded(true); } else setLoaded(false);
+      if (!id) { try { Object.keys(localStorage).filter((k) => k.startsWith('stepup-me-')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ } }
       setTimeout(() => load(s?.user), 0); // run outside the auth callback, as Supabase advises
     });
     return () => sub.subscription.unsubscribe();
-  }, [load]);
+  }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const value = {
     session,

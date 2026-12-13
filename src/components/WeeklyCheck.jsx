@@ -11,12 +11,10 @@ export default function WeeklyCheck({ userId }) {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const { data } = await supabase.from('risk_scores').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    // The latest check and any appeal on it, in one request
+    const { data } = await supabase.from('risk_scores').select('*, appeals(*)').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
     setRisk(data || null);
-    if (data) {
-      const { data: a } = await supabase.from('appeals').select('*').eq('risk_id', data.id).maybeSingle();
-      setAppeal(a || null);
-    }
+    setAppeal(data?.appeals?.[0] || null);
   };
   useEffect(() => { load(); }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
