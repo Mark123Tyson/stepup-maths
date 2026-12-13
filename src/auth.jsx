@@ -8,20 +8,33 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined);
   const [profile, setProfile] = useState(null);
   const [identity, setIdentity] = useState(null);
+  const [error, setError] = useState(null);
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async (user) => {
-    if (!user) { setProfile(null); setIdentity(null); return; }
-    const [{ data: p }, { data: i }] = await Promise.all([
-      supabase.from('profiles').select('*, modules(code, name)').eq('id', user.id).maybeSingle(),
+    if (!user) { setProfile(null); setIdentity(null); setLoaded(true); return; }
+    // profiles links to modules twice (own module, and lecturer_modules), so name the link to use
+    const [pr, ir] = await Promise.all([
+      supabase.from('profiles').select('*, modules!profiles_module_id_fkey(code, name)').eq('id', user.id).maybeSingle(),
       supabase.from('identities').select('*').eq('user_id', user.id).maybeSingle(),
     ]);
-    setProfile(p);
-    setIdentity(i);
+    setError(pr.error?.message || (!pr.data ? 'Your profile was not found.' : null));
+    setProfile(pr.data);
+    setIdentity(ir.data);
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); load(data.session?.user); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); load(s?.user); });
+    // INITIAL_SESSION fires once on start, so one listener covers first load, sign-in and sign-out
+    let lastUser;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      const id = s?.user?.id ?? null;
+      if (id === lastUser && event === 'TOKEN_REFRESHED') return;
+      lastUser = id;
+      setLoaded(false);
+      setTimeout(() => load(s?.user), 0); // run outside the auth callback, as Supabase advises
+    });
     return () => sub.subscription.unsubscribe();
   }, [load]);
 
@@ -30,7 +43,8 @@ export function AuthProvider({ children }) {
     user: session?.user ?? null,
     profile,
     identity,
-    loading: session === undefined || (session && !profile),
+    error,
+    loading: session === undefined || (!!session && !loaded),
     refresh: () => load(session?.user),
     signOut: () => supabase.auth.signOut(),
   };

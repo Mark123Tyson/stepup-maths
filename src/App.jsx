@@ -12,9 +12,10 @@ import AdminUsers from './pages/AdminUsers';
 import Soon from './pages/Soon';
 
 export default function App() {
-  const { session, profile, loading } = useAuth();
+  const { session, profile, loading, error, signOut } = useAuth();
   if (session === undefined || loading) return <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" /><p>Loading StepUp Maths…</p></div>;
   if (!session) return <AuthPage />;
+  if (!profile) return <div className="splash"><img src="/icon.svg" alt="" width="56" height="56" /><p>Sorry, your account could not be loaded{error ? `: ${error}` : '.'}</p><button className="btn btn-ghost" onClick={signOut}>Sign out</button></div>;
   if (profile.role === 'student' && (!profile.consent_at || !profile.module_id)) return <Onboarding />;
 
   const common = <Route path="/settings" element={<Settings />} />;
