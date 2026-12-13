@@ -37,8 +37,8 @@ export default function Shell({ children, title, crumbs = [] }) {
   const role = profile?.role || 'student';
   const name = displayName(identity, user);
   const heading = title || pageTitle(pathname, role);
-  const [theme, setTheme] = useTheme();
-  const isDark = document.documentElement.dataset.theme === 'dark';
+  const [theme, setTheme, shown] = useTheme();
+  const isDark = shown === 'dark';
 
   return (
     <div className="shell">

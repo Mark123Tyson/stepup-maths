@@ -30,6 +30,13 @@ export function useTheme() {
     window.addEventListener('stepup-theme', sync);
     return () => window.removeEventListener('stepup-theme', sync);
   }, []);
-  const setTheme = (t) => { try { localStorage.setItem(KEY, t); } catch { /* ignore */ } setThemeState(t); window.dispatchEvent(new Event('stepup-theme')); };
-  return [theme, setTheme];
+  const setTheme = (t) => {
+    try { localStorage.setItem(KEY, t); } catch { /* ignore */ }
+    applyTheme(t); // switch colours immediately, not after the next render
+    setThemeState(t);
+    window.dispatchEvent(new Event('stepup-theme'));
+  };
+  // The look actually showing now: auto resolves to light or dark
+  const shown = theme === 'auto' ? (dark() ? 'dark' : 'light') : theme;
+  return [theme, setTheme, shown];
 }
