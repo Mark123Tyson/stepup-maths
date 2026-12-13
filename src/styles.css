@@ -384,3 +384,53 @@ button.pill:hover { border-color: var(--gold); color: var(--gold-light); }
 .choice > .scale { display: grid; }
 .scale-hint { display: none; }
 @media (max-width: 640px) { .scale-hint { display: block; margin: 0 0 6px; } }
+
+/* My data report: a white "paper" page on screen, clean black-on-white when printed or saved as PDF */
+.report-wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+.report-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.report-tip { color: var(--muted); font-size: .88rem; margin-bottom: 16px; }
+.report { background: #fff; color: #1a2233; border-radius: 14px; padding: 40px 44px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); font-size: 14px; line-height: 1.55; }
+.report h1 { font-family: var(--serif); font-size: 2rem; margin: 0; color: #0c1a33; }
+.report h2 { font-family: var(--sans); font-size: 1.05rem; font-weight: 700; color: #0c1a33; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #d4af37; }
+.report section { margin-top: 26px; }
+.report h2 { break-after: avoid; }
+.report-bar-row, .report-stats, .report-facts { break-inside: avoid; }
+.report-head { display: flex; align-items: center; gap: 14px; }
+.report-head p { margin: 2px 0 0; color: #5b6578; }
+.report-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; margin: 0; }
+.report-facts dt { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #6b7487; }
+.report-facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.report-note { color: #4a5468; margin: 10px 0; }
+.report-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.report-stats div { border: 1px solid #e2e6ee; border-top: 3px solid #2563eb; border-radius: 10px; padding: 12px; display: grid; }
+.report-stats b { font-size: 1.5rem; color: #0c1a33; }
+.report-stats span { color: #5b6578; font-size: .82rem; }
+.report-bar-row { display: grid; grid-template-columns: 190px 1fr 90px; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid #eef1f6; }
+.report-bar-row > b { text-align: right; font-size: .9rem; }
+.report-track { position: relative; height: 12px; border-radius: 99px; background: #eef1f6; overflow: visible; }
+.report-track i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #d4af37); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.report-track em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #0c1a33; opacity: .35; }
+.report-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.report-table th { text-align: left; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: #6b7487; padding: 6px 8px; border-bottom: 1px solid #d5dbe6; }
+.report-table td { padding: 6px 8px; border-bottom: 1px solid #eef1f6; vertical-align: top; }
+.report-table tr { break-inside: avoid; }
+.report-table td.ok { color: #13804a; font-weight: 600; } .report-table td.no { color: #c0262f; font-weight: 600; }
+.report-foot { margin-top: 30px; padding-top: 12px; border-top: 1px solid #e2e6ee; color: #6b7487; font-size: .8rem; }
+.report-raw { margin-top: 16px; color: var(--dim); font-size: .85rem; text-align: center; }
+.linkish { background: none; border: 0; padding: 0; color: var(--blue-light); cursor: pointer; font: inherit; text-decoration: underline; }
+@media (max-width: 700px) {
+  .report { padding: 24px 18px; font-size: 13px; }
+  .report-facts { grid-template-columns: 1fr 1fr; }
+  .report-stats { grid-template-columns: 1fr 1fr; }
+  .report-bar-row { grid-template-columns: 1fr 70px; }
+  .report-bar-row .report-track { grid-column: 1 / -1; grid-row: 2; }
+  .report-table { font-size: .74rem; }
+  .report-table th, .report-table td { padding: 5px 4px; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; }
+  .no-print, .tutor-fab { display: none !important; }
+  .report-wrap { max-width: none; padding: 0; }
+  .report { box-shadow: none; border-radius: 0; padding: 0; }
+}

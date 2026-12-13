@@ -21,6 +21,7 @@ import Alerts from './pages/Alerts';
 import AdminExport from './pages/AdminExport';
 import Feedback from './pages/Feedback';
 import Privacy from './pages/Privacy';
+import MyData from './pages/MyData';
 import { useLocation } from 'react-router-dom';
 
 export default function App() {
@@ -68,6 +69,7 @@ export default function App() {
       <Route path="/progress" element={<ProgressPage />} />
       <Route path="/tutor" element={<Tutor />} />
       <Route path="/feedback" element={<Feedback />} />
+      <Route path="/my-data" element={<MyData />} />
       {common}
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

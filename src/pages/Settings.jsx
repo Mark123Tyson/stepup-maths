@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { download } from '../csv';
 import Shell from '../layout/Shell';
 import { supabase } from '../supabase';
 import { useAuth, displayName } from '../auth';
@@ -11,16 +10,6 @@ export default function Settings() {
   const [confirm, setConfirm] = useState('');
   const [note, setNote] = useState(null);
 
-  const exportMine = async () => {
-    const q = (t, col = 'user_id') => supabase.from(t).select('*').eq(col, user.id);
-    const [att, mas, risk, app, tut, sur, fb] = await Promise.all([q('attempts'), q('mastery'), q('risk_scores'), q('appeals'), q('tutor_log'), q('survey_responses'), q('feedback')]);
-    const data = {
-      exported_at: new Date().toISOString(), student_id: profile.student_code, name: identity?.full_name, email: user.email,
-      consent_given: profile.consent_at, tracking_off: profile.opted_out,
-      survey: sur.data, answers: att.data, mastery: mas.data, weekly_checks: risk.data, appeals: app.data, tutor_use_counts: tut.data, feedback: fb.data,
-    };
-    download(`my-stepup-data-${profile.student_code}.json`, JSON.stringify(data, null, 2), 'application/json');
-  };
   const erase = async () => {
     setBusy(true);
     const { error } = await supabase.rpc('delete_my_learning_data');
@@ -61,7 +50,7 @@ export default function Settings() {
         <section className="card">
           <h3>Your data</h3>
           <p className="muted">See exactly what StepUp Maths holds about you, or erase it. Read the <Link to="/privacy">privacy notice</Link> for details.</p>
-          <button type="button" className="btn btn-ghost" onClick={exportMine}>Download my data</button>
+          <Link to="/my-data" className="btn btn-ghost">View or save my data (PDF)</Link>
           <div className="danger-zone">
             <p><b>Delete my learning data.</b> This erases all your answers, mastery scores, weekly checks, appeals and tutor counts. Your account stays so you can sign in. This cannot be undone.</p>
             <label className="form">Type DELETE to confirm<input value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>

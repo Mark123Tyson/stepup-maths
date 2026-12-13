@@ -25,7 +25,7 @@ const BODY = (
       <h3>Your choices</h3>
       <ul className="reasons">
         <li><b>Stop tracking:</b> in Settings. You can still practise, but you are left out of weekly checks.</li>
-        <li><b>Download your data:</b> in Settings, as a file.</li>
+        <li><b>See or save your data:</b> in Settings, as a readable report you can save as a PDF.</li>
         <li><b>Delete your learning data:</b> in Settings. This erases your answers, scores, checks and tutor counts. It cannot be undone.</li>
       </ul>
       <h3>Questions</h3>
